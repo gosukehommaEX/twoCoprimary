@@ -21,7 +21,8 @@ twoCoprimary2Continuous(
   r = NULL,
   alpha = 0.025,
   known_var = TRUE,
-  nMC = 10000
+  nMC = 10000,
+  method = "search"
 )
 ```
 
@@ -77,6 +78,13 @@ twoCoprimary2Continuous(
 
   Number of Monte Carlo simulations when known_var = FALSE. Default is
   10000.
+
+- method:
+
+  Method of the sample size calculation, `"search"` (default),
+  `"closed-form"` or `"newton"`; see
+  [`ss2Continuous`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Continuous.md).
+  Not used for the power calculation.
 
 ## Value
 

@@ -154,7 +154,7 @@ with correlation $`\rho`$.
 
 ### Basic Example
 
-Calculate sample size for a balanced design ($`\kappa = 1`$) with known
+Calculate sample size for a balanced design ($`r = 1`$) with known
 variance:
 
 ``` r
@@ -187,6 +187,12 @@ print(result)
 #>            beta = 0.2
 #>       known_var = TRUE
 ```
+
+By default the sample size is found by a sequential search. For known
+variance, `method = "closed-form"` selects a noniterative formula and
+`method = "newton"` the Newton-Raphson algorithm of Sugimoto et
+al. (2012). Both are described in
+[`vignette("two-continuous-endpoints-closed-form")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints-closed-form.md).
 
 ### Impact of Correlation
 
@@ -561,3 +567,7 @@ Sensitivity Analysis: Impact of Correlation Misspecification {.table}
 Sozu, T., Sugimoto, T., & Hamasaki, T. (2011). Sample size determination
 in superiority clinical trials with multiple co-primary correlated
 endpoints. *Journal of Biopharmaceutical Statistics*, 21(4), 650-668.
+
+Sugimoto, T., Sozu, T., & Hamasaki, T. (2012). A convenient formula for
+sample size calculations in clinical trials with multiple co-primary
+continuous endpoints. *Pharmaceutical Statistics*, 11(2), 118-128.

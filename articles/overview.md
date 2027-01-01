@@ -152,6 +152,15 @@ and diastolic blood pressure)
   Power calculation
 - [`twoCoprimary2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2Continuous.md):
   Unified interface for both
+- [`rmax2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/rmax2Continuous.md):
+  Largest reduction of the sample size that the correlation can bring
+- [`kappastar2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/kappastar2Continuous.md):
+  Ratio of the effect sizes above which this reduction is small
+
+For known variances, the `method` argument of
+[`ss2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Continuous.md)
+also offers a noniterative closed-form formula (Homma, in press) and a
+Newton-Raphson algorithm (Sugimoto et al., 2012).
 
 **Reference**: Sozu et al. (2011)
 
@@ -514,7 +523,8 @@ All methods in this package follow a similar computational approach:
 3.  **Specify error rates**: Type I error $`\alpha`$ (typically 0.025
     for one-sided) and Type II error $`\beta`$ (typically 0.2 for 80%
     power)
-4.  **Calculate sample size**: Using iterative algorithms
+4.  **Calculate sample size**: Using iterative algorithms, or optionally
+    a closed-form formula for two continuous endpoints
 5.  **Verify power**: Confirm that calculated sample size achieves
     target power
 
@@ -525,16 +535,22 @@ results, please see:
 
 1.  [`vignette("two-continuous-endpoints")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints.md):
     Two continuous endpoints
-2.  [`vignette("two-binary-endpoints-approx")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-binary-endpoints-approx.md):
+2.  [`vignette("two-continuous-endpoints-closed-form")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints-closed-form.md):
+    Two continuous endpoints (closed-form sample size)
+3.  [`vignette("two-binary-endpoints-approx")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-binary-endpoints-approx.md):
     Two binary endpoints (asymptotic)
-3.  [`vignette("two-binary-endpoints-exact")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-binary-endpoints-exact.md):
+4.  [`vignette("two-binary-endpoints-exact")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-binary-endpoints-exact.md):
     Two binary endpoints (exact)
-4.  [`vignette("mixed-continuous-binary")`](https://gosukehommaex.github.io/twoCoprimary/articles/mixed-continuous-binary.md):
+5.  [`vignette("mixed-continuous-binary")`](https://gosukehommaex.github.io/twoCoprimary/articles/mixed-continuous-binary.md):
     Mixed continuous and binary
-5.  [`vignette("mixed-count-continuous")`](https://gosukehommaex.github.io/twoCoprimary/articles/mixed-count-continuous.md):
+6.  [`vignette("mixed-count-continuous")`](https://gosukehommaex.github.io/twoCoprimary/articles/mixed-count-continuous.md):
     Mixed count and continuous
 
 ## References
+
+Homma, G. A noniterative closed-form sample size formula for clinical
+trials with two co-primary continuous endpoints. *Pharmaceutical
+Statistics*, in press.
 
 Homma, G., & Yoshida, T. (2024). Sample size calculation in clinical
 trials with two co-primary endpoints including overdispersed count and
@@ -555,3 +571,7 @@ endpoints. *Journal of Biopharmaceutical Statistics*, 21(4), 650-668.
 Sozu, T., Sugimoto, T., & Hamasaki, T. (2012). Sample size determination
 in clinical trials with multiple co-primary endpoints including mixed
 continuous and binary variables. *Biometrical Journal*, 54(5), 716-729.
+
+Sugimoto, T., Sozu, T., & Hamasaki, T. (2012). A convenient formula for
+sample size calculations in clinical trials with multiple co-primary
+continuous endpoints. *Pharmaceutical Statistics*, 11(2), 118-128.

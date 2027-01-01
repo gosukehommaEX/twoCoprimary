@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">twoCoprimary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@
 <li><a class="dropdown-item" href="../articles/overview.html">Overview</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/two-continuous-endpoints.html">Two Continuous Endpoints</a></li>
+    <li><a class="dropdown-item" href="../articles/two-continuous-endpoints-closed-form.html">Two Continuous Endpoints (Closed-Form Sample Size)</a></li>
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-approx.html">Two Binary Endpoints (Asymptotic)</a></li>
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-exact.html">Two Binary Endpoints (Exact)</a></li>
     <li><a class="dropdown-item" href="../articles/mixed-continuous-binary.html">Mixed Continuous and Binary</a></li>
@@ -274,7 +275,7 @@ is the bivariate normal CDF with correlation
 <h3 id="basic-example">Basic Example<a class="anchor" aria-label="anchor" href="#basic-example"></a>
 </h3>
 <p>Calculate sample size for a balanced design
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\kappa = 1</annotation></semantics></math>)
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r = 1</annotation></semantics></math>)
 with known variance:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Design parameters</span></span>
@@ -304,6 +305,11 @@ with known variance:</p>
 <span><span class="co">#&gt;           alpha = 0.025</span></span>
 <span><span class="co">#&gt;            beta = 0.2</span></span>
 <span><span class="co">#&gt;       known_var = TRUE</span></span></code></pre></div>
+<p>By default the sample size is found by a sequential search. For known
+variance, <code>method = "closed-form"</code> selects a noniterative
+formula and <code>method = "newton"</code> the Newton-Raphson algorithm
+of Sugimoto et al. (2012). Both are described in
+<code><a href="../articles/two-continuous-endpoints-closed-form.html">vignette("two-continuous-endpoints-closed-form")</a></code>.</p>
 </div>
 <div class="section level3">
 <h3 id="impact-of-correlation">Impact of Correlation<a class="anchor" aria-label="anchor" href="#impact-of-correlation"></a>
@@ -872,6 +878,10 @@ Misspecification</caption>
 determination in superiority clinical trials with multiple co-primary
 correlated endpoints. <em>Journal of Biopharmaceutical Statistics</em>,
 21(4), 650-668.</p>
+<p>Sugimoto, T., Sozu, T., &amp; Hamasaki, T. (2012). A convenient
+formula for sample size calculations in clinical trials with multiple
+co-primary continuous endpoints. <em>Pharmaceutical Statistics</em>,
+11(2), 118-128.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

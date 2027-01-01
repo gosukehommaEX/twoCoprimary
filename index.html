@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">twoCoprimary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,7 @@
 <li><a class="dropdown-item" href="articles/overview.html">Overview</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="articles/two-continuous-endpoints.html">Two Continuous Endpoints</a></li>
+    <li><a class="dropdown-item" href="articles/two-continuous-endpoints-closed-form.html">Two Continuous Endpoints (Closed-Form Sample Size)</a></li>
     <li><a class="dropdown-item" href="articles/two-binary-endpoints-approx.html">Two Binary Endpoints (Asymptotic)</a></li>
     <li><a class="dropdown-item" href="articles/two-binary-endpoints-exact.html">Two Binary Endpoints (Exact)</a></li>
     <li><a class="dropdown-item" href="articles/mixed-continuous-binary.html">Mixed Continuous and Binary</a></li>
@@ -88,7 +89,7 @@
 <p>The package supports five combinations of co-primary endpoints:</p>
 <ul>
 <li>
-<strong>Two continuous endpoints</strong> - Normal distribution with correlation (Sozu et al., 2011)</li>
+<strong>Two continuous endpoints</strong> - Normal distribution with correlation (Sozu et al., 2011), with a noniterative closed-form sample size formula (Homma, in press) and a Newton-Raphson algorithm (Sugimoto et al., 2012) as options for known variances</li>
 <li>
 <strong>Two binary endpoints (asymptotic)</strong> - Large sample approximation methods (Sozu et al., 2010)</li>
 <li>
@@ -232,6 +233,7 @@
 <ul>
 <li><a href="https://gosukehommaEX.github.io/twoCoprimary/articles/overview.html" class="external-link">Overview of co-primary endpoints</a></li>
 <li><a href="https://gosukehommaEX.github.io/twoCoprimary/articles/two-continuous-endpoints.html" class="external-link">Two continuous endpoints</a></li>
+<li><a href="https://gosukehommaEX.github.io/twoCoprimary/articles/two-continuous-endpoints-closed-form.html" class="external-link">Two continuous endpoints (closed-form sample size)</a></li>
 <li><a href="https://gosukehommaEX.github.io/twoCoprimary/articles/two-binary-endpoints-approx.html" class="external-link">Two binary endpoints (asymptotic)</a></li>
 <li><a href="https://gosukehommaEX.github.io/twoCoprimary/articles/two-binary-endpoints-exact.html" class="external-link">Two binary endpoints (exact)</a></li>
 <li><a href="https://gosukehommaEX.github.io/twoCoprimary/articles/mixed-continuous-binary.html" class="external-link">Mixed continuous and binary</a></li>
@@ -242,16 +244,20 @@
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ol style="list-style-type: decimal">
+<li><p>Homma, G. A noniterative closed-form sample size formula for clinical trials with two co-primary continuous endpoints. <em>Pharmaceutical Statistics</em>, in press.</p></li>
 <li><p>Homma, G., &amp; Yoshida, T. (2024). Sample size calculation in clinical trials with two co-primary endpoints including overdispersed count and continuous outcomes. <em>Pharmaceutical Statistics</em>, 23(1), 46-59. <a href="https://doi.org/10.1002/pst.2337" class="external-link uri">https://doi.org/10.1002/pst.2337</a></p></li>
 <li><p>Homma, G., &amp; Yoshida, T. (2025). Exact power and sample size in clinical trials with two co-primary binary endpoints. <em>Statistical Methods in Medical Research</em>, 34(11), 2183-2201. <a href="https://doi.org/10.1177/09622802251368697" class="external-link uri">https://doi.org/10.1177/09622802251368697</a></p></li>
 <li><p>Sozu, T., Sugimoto, T., &amp; Hamasaki, T. (2010). Sample size determination in clinical trials with multiple co-primary binary endpoints. <em>Statistics in Medicine</em>, 29(21), 2169-2179. <a href="https://doi.org/10.1002/sim.3972" class="external-link uri">https://doi.org/10.1002/sim.3972</a></p></li>
 <li><p>Sozu, T., Sugimoto, T., &amp; Hamasaki, T. (2011). Sample size determination in superiority clinical trials with multiple co-primary correlated endpoints. <em>Journal of Biopharmaceutical Statistics</em>, 21(4), 650-668. <a href="https://doi.org/10.1080/10543406.2011.551329" class="external-link uri">https://doi.org/10.1080/10543406.2011.551329</a></p></li>
 <li><p>Sozu, T., Sugimoto, T., &amp; Hamasaki, T. (2012). Sample size determination in clinical trials with multiple co-primary endpoints including mixed continuous and binary variables. <em>Biometrical Journal</em>, 54(5), 716-729. <a href="https://doi.org/10.1002/bimj.201100221" class="external-link uri">https://doi.org/10.1002/bimj.201100221</a></p></li>
+<li><p>Sugimoto, T., Sozu, T., &amp; Hamasaki, T. (2012). A convenient formula for sample size calculations in clinical trials with multiple co-primary continuous endpoints. <em>Pharmaceutical Statistics</em>, 11(2), 118-128. <a href="https://doi.org/10.1002/pst.505" class="external-link uri">https://doi.org/10.1002/pst.505</a></p></li>
 </ol>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
+<p>The package is described in an article in The R Journal. Please cite it when you use the package:</p>
+<p>Homma, G. (2026). twoCoprimary: Sample Size and Power Calculation for Two Co-Primary Endpoints in Clinical Trials. <em>The R Journal</em>, 18(4), 309-328. <a href="https://doi.org/10.32614/RJ-2026-065" class="external-link uri">https://doi.org/10.32614/RJ-2026-065</a></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"twoCoprimary"</span><span class="op">)</span></span></code></pre></div>
 </div>

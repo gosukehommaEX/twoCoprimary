@@ -12,5 +12,7 @@
   Methods)](https://gosukehommaex.github.io/twoCoprimary/articles/two-binary-endpoints-approx.md):
 - [Two Binary Co-Primary Endpoints (Exact
   Methods)](https://gosukehommaex.github.io/twoCoprimary/articles/two-binary-endpoints-exact.md):
+- [Closed-Form Sample Size for Two Continuous Co-Primary
+  Endpoints](https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints-closed-form.md):
 - [Two Continuous Co-Primary
   Endpoints](https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints.md):

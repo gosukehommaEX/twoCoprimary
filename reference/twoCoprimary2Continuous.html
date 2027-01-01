@@ -17,7 +17,7 @@ automatically determines whether to calculate power or sample size."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">twoCoprimary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,7 @@ automatically determines whether to calculate power or sample size."><meta prope
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/overview.html">Overview</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/two-continuous-endpoints.html">Two Continuous Endpoints</a></li>
+    <li><a class="dropdown-item" href="../articles/two-continuous-endpoints-closed-form.html">Two Continuous Endpoints (Closed-Form Sample Size)</a></li>
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-approx.html">Two Binary Endpoints (Asymptotic)</a></li>
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-exact.html">Two Binary Endpoints (Exact)</a></li>
     <li><a class="dropdown-item" href="../articles/mixed-continuous-binary.html">Mixed Continuous and Binary</a></li>
@@ -73,7 +74,8 @@ automatically determines whether to calculate power or sample size.</p>
 <span>  r <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
 <span>  known_var <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  nMC <span class="op">=</span> <span class="fl">10000</span></span>
+<span>  nMC <span class="op">=</span> <span class="fl">10000</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"search"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -129,6 +131,12 @@ unknown (FALSE). Default is TRUE.</p></dd>
 <dt id="arg-nmc">nMC<a class="anchor" aria-label="anchor" href="#arg-nmc"></a></dt>
 <dd><p>Number of Monte Carlo simulations when known_var = FALSE.
 Default is 10000.</p></dd>
+
+
+<dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
+<dd><p>Method of the sample size calculation, <code>"search"</code>
+(default), <code>"closed-form"</code> or <code>"newton"</code>; see
+<code><a href="ss2Continuous.html">ss2Continuous</a></code>. Not used for the power calculation.</p></dd>
 
 </dl></div>
     <div class="section level2">

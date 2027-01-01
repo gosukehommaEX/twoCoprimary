@@ -8,16 +8,20 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/gosukehommaEX/twoCoprimary/blob/main/DESCRIPTION)
+[`inst/CITATION`](https://github.com/gosukehommaEX/twoCoprimary/blob/main/inst/CITATION)
 
-Homma G (2027). *twoCoprimary: Sample Size and Power Calculation for Two
-Co-Primary Endpoints*. R package version 1.1.1,
-<https://gosukehommaex.github.io/twoCoprimary/>.
+Homma G (2026). “twoCoprimary: Sample Size and Power Calculation for Two
+Co-Primary Endpoints in Clinical Trials.” *The R Journal*, **18**(4),
+309–328.
+[doi:10.32614/RJ-2026-065](https://doi.org/10.32614/RJ-2026-065).
 
-    @Manual{,
-      title = {twoCoprimary: Sample Size and Power Calculation for Two Co-Primary Endpoints},
+    @Article{,
+      title = {twoCoprimary: Sample Size and Power Calculation for Two Co-Primary Endpoints in Clinical Trials},
       author = {Gosuke Homma},
-      year = {2027},
-      note = {R package version 1.1.1},
-      url = {https://gosukehommaex.github.io/twoCoprimary/},
+      journal = {The R Journal},
+      year = {2026},
+      volume = {18},
+      number = {4},
+      pages = {309--328},
+      doi = {10.32614/RJ-2026-065},
     }

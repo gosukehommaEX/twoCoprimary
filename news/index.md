@@ -1,5 +1,54 @@
 # Changelog
 
+## twoCoprimary 1.2.0
+
+### New features
+
+- [`ss2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Continuous.md)
+  has a new argument `method`. The default, `"search"`, is the
+  sequential search of the earlier versions, and its results are
+  unchanged. For known variances, `"closed-form"` selects the
+  noniterative closed-form formula of Homma (in press) and `"newton"`
+  the Newton-Raphson algorithm of Sugimoto et al. (2012). The result has
+  a `method` column only when another method than the search is used.
+  [`twoCoprimary2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2Continuous.md)
+  and
+  [`design_table()`](https://gosukehommaex.github.io/twoCoprimary/reference/design_table.md)
+  pass the argument on, [`print()`](https://rdrr.io/r/base/print.html)
+  shows it, and [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  uses it for curves of the sample size against the correlation.
+
+- [`rmax2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/rmax2Continuous.md)
+  calculates the maximum reduction rate, the largest relative reduction
+  of the sample size that a nonnegative correlation between two
+  continuous endpoints can bring.
+
+- [`kappastar2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/kappastar2Continuous.md)
+  calculates the smallest ratio of the two standardized effect sizes for
+  which this reduction is at most a chosen tolerance.
+
+### Documentation
+
+- A new vignette, `two-continuous-endpoints-closed-form`, describes the
+  closed-form formula, the Newton-Raphson algorithm and the two new
+  functions, with the design of a published trial as the example.
+
+- `citation("twoCoprimary")` returns the article on the package in The R
+  Journal.
+
+- The vignette `two-binary-endpoints-exact` no longer names a total
+  sample size above which the one-sided Pearson chi-squared test is
+  acceptable. Homma and Yoshida (2025) give no such threshold and report
+  exact sizes above the nominal level for total sample sizes above 200
+  too.
+
+- The vignette `two-continuous-endpoints` denotes the allocation ratio
+  of its first example by `r`, as everywhere else.
+
+### Testing
+
+- The unit tests cover every line of the R and C++ code.
+
 ## twoCoprimary 1.1.1
 
 CRAN release: 2026-09-05

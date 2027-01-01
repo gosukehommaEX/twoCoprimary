@@ -13,6 +13,10 @@ Functions for clinical trials with two continuous co-primary endpoints
   : Unified Interface for Two Co-Primary Continuous Endpoints
 - [`ss1Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss1Continuous.md)
   : Sample Size Calculation for a Single Continuous Endpoint
+- [`rmax2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/rmax2Continuous.md)
+  : Maximum Reduction Rate of the Sample Size Due to Correlation
+- [`kappastar2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/kappastar2Continuous.md)
+  : Effect Size Ratio Above Which the Correlation Hardly Matters
 
 ## Two Binary Endpoints (Asymptotic Methods)
 

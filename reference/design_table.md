@@ -19,7 +19,8 @@ design_table(
   known_var = TRUE,
   nMC = 1000,
   output_var = NULL,
-  n_grid = 100
+  n_grid = 100,
+  method = "search"
 )
 ```
 
@@ -109,6 +110,14 @@ design_table(
   finer grid locates the maximum more accurately at a proportionally
   higher computational cost, and the default reproduces the results of
   earlier versions of the package.
+
+- method:
+
+  Method of the sample size calculation for
+  `endpoint_type = "continuous"`: `"search"` (default), `"closed-form"`
+  or `"newton"`; see
+  [`ss2Continuous`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Continuous.md).
+  Not used for the power calculation and the other endpoint types.
 
 ## Value
 

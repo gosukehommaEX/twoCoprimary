@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">twoCoprimary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@
 <li><a class="dropdown-item" href="../articles/overview.html">Overview</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/two-continuous-endpoints.html">Two Continuous Endpoints</a></li>
+    <li><a class="dropdown-item" href="../articles/two-continuous-endpoints-closed-form.html">Two Continuous Endpoints (Closed-Form Sample Size)</a></li>
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-approx.html">Two Binary Endpoints (Asymptotic)</a></li>
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-exact.html">Two Binary Endpoints (Exact)</a></li>
     <li><a class="dropdown-item" href="../articles/mixed-continuous-binary.html">Mixed Continuous and Binary</a></li>
@@ -272,7 +273,17 @@ distributions</p>
 <li>
 <code><a href="../reference/twoCoprimary2Continuous.html">twoCoprimary2Continuous()</a></code>: Unified interface for
 both</li>
+<li>
+<code><a href="../reference/rmax2Continuous.html">rmax2Continuous()</a></code>: Largest reduction of the sample size
+that the correlation can bring</li>
+<li>
+<code><a href="../reference/kappastar2Continuous.html">kappastar2Continuous()</a></code>: Ratio of the effect sizes above
+which this reduction is small</li>
 </ul>
+<p>For known variances, the <code>method</code> argument of
+<code><a href="../reference/ss2Continuous.html">ss2Continuous()</a></code> also offers a noniterative closed-form
+formula (Homma, in press) and a Newton-Raphson algorithm (Sugimoto et
+al., 2012).</p>
 <p><strong>Reference</strong>: Sozu et al. (2011)</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example: Two continuous endpoints with correlation rho = 0.5</span></span>
@@ -699,8 +710,8 @@ probabilities, standard deviations, etc.</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 (typically 0.2 for 80% power)</li>
 <li>
-<strong>Calculate sample size</strong>: Using iterative
-algorithms</li>
+<strong>Calculate sample size</strong>: Using iterative algorithms,
+or optionally a closed-form formula for two continuous endpoints</li>
 <li>
 <strong>Verify power</strong>: Confirm that calculated sample size
 achieves target power</li>
@@ -715,6 +726,9 @@ results, please see:</p>
 <li>
 <code><a href="../articles/two-continuous-endpoints.html">vignette("two-continuous-endpoints")</a></code>: Two continuous
 endpoints</li>
+<li>
+<code><a href="../articles/two-continuous-endpoints-closed-form.html">vignette("two-continuous-endpoints-closed-form")</a></code>: Two
+continuous endpoints (closed-form sample size)</li>
 <li>
 <code><a href="../articles/two-binary-endpoints-approx.html">vignette("two-binary-endpoints-approx")</a></code>: Two binary
 endpoints (asymptotic)</li>
@@ -732,6 +746,9 @@ continuous</li>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
+<p>Homma, G. A noniterative closed-form sample size formula for clinical
+trials with two co-primary continuous endpoints. <em>Pharmaceutical
+Statistics</em>, in press.</p>
 <p>Homma, G., &amp; Yoshida, T. (2024). Sample size calculation in
 clinical trials with two co-primary endpoints including overdispersed
 count and continuous outcomes. <em>Pharmaceutical Statistics</em>,
@@ -750,6 +767,10 @@ correlated endpoints. <em>Journal of Biopharmaceutical Statistics</em>,
 determination in clinical trials with multiple co-primary endpoints
 including mixed continuous and binary variables. <em>Biometrical
 Journal</em>, 54(5), 716-729.</p>
+<p>Sugimoto, T., Sozu, T., &amp; Hamasaki, T. (2012). A convenient
+formula for sample size calculations in clinical trials with multiple
+co-primary continuous endpoints. <em>Pharmaceutical Statistics</em>,
+11(2), 118-128.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
