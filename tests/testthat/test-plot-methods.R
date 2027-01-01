@@ -171,3 +171,101 @@ test_that("design_table forwards nMC to the mixed continuous-binary path", {
                                      nMC = 200)$N
   expect_equal(from_table, direct)
 })
+
+# ==============================================================================
+# Returned data, labels and ranges of every endpoint type
+# ==============================================================================
+
+test_that("sample_size_rho returns the direct sample sizes of every type", {
+  pdf(NULL); on.exit(dev.off())
+  ss_mcb <- ss2MixedContinuousBinary(delta = 0.5, sd = 1, p1 = 0.60, p2 = 0.40,
+                                     rho = 0.5, r = 1, alpha = 0.025,
+                                     beta = 0.2, Test = "AN")
+  out <- plot(ss_mcb, type = "sample_size_rho", n_points = 3)
+  expect_equal(out$rho, c(0, 0.45, 0.9))
+  expect_equal(out$n2, vapply(out$rho, function(rho) ss2MixedContinuousBinary(
+    delta = 0.5, sd = 1, p1 = 0.60, p2 = 0.40, rho = rho, r = 1,
+    alpha = 0.025, beta = 0.2, Test = "AN")$n2, numeric(1)))
+
+  # The range of a binary design stays 0.05 inside the bounds of both groups,
+  # sqrt(0.7 * 0.2 / (0.3 * 0.8)) = 0.7638 in each of them here, and starts at
+  # zero. The approximate and the exact object follow their own functions.
+  for (Test in c("AN", "Fisher")) {
+    ss_fun <- if (Test == "AN") ss2BinaryApprox else ss2BinaryExact
+    ss_bin <- ss_fun(p11 = 0.80, p12 = 0.70, p21 = 0.30, p22 = 0.20,
+                     rho1 = 0.3, rho2 = 0.3, r = 1, alpha = 0.025, beta = 0.2,
+                     Test = Test)
+    out <- plot(ss_bin, type = "sample_size_rho", n_points = 3)
+    expect_equal(range(out$rho), c(0, sqrt(0.14 / 0.24) - 0.05))
+    expect_equal(out$n2, vapply(out$rho, function(rho) ss_fun(
+      p11 = 0.80, p12 = 0.70, p21 = 0.30, p22 = 0.20, rho1 = rho, rho2 = rho,
+      r = 1, alpha = 0.025, beta = 0.2, Test = Test)$n2, numeric(1)))
+  }
+
+  # The range of a count and a continuous endpoint uses the narrower bounds
+  ss_mcc <- ss2MixedCountContinuous(r1 = 1.0, r2 = 1.25, nu = 0.8, t = 1,
+                                    mu1 = -50, mu2 = 0, sd = 250,
+                                    rho1 = 0.5, rho2 = 0.5, r = 2,
+                                    alpha = 0.025, beta = 0.2)
+  out <- plot(ss_mcc, type = "sample_size_rho", n_points = 3)
+  b1 <- corrbound2MixedCountContinuous(1.0, 0.8, -50, 250)
+  b2 <- corrbound2MixedCountContinuous(1.25, 0.8, 0, 250)
+  expect_equal(range(out$rho), c(max(b1[1], b2[1]) + 0.05,
+                                 min(b1[2], b2[2]) - 0.05))
+  expect_equal(out$n2, vapply(out$rho, function(rho) ss2MixedCountContinuous(
+    r1 = 1.0, r2 = 1.25, nu = 0.8, t = 1, mu1 = -50, mu2 = 0, sd = 250,
+    rho1 = rho, rho2 = rho, r = 2, alpha = 0.025, beta = 0.2)$n2, numeric(1)))
+})
+
+test_that("user supplied ranges are used as they are given", {
+  pdf(NULL); on.exit(dev.off())
+  out <- plot(ss_cont, type = "sample_size_rho", rho_range = c(0.1, 0.4))
+  expect_equal(out$rho, c(0.1, 0.4))
+  out <- plot(ss_cont, type = "power_curve", n_points = 3,
+              n_range = c(40, 60))
+  expect_equal(out$n2, c(40, 50, 60))
+})
+
+test_that("unbalanced designs are drawn at the allocation of the object", {
+  pdf(NULL); on.exit(dev.off())
+  ss_r2 <- ss2Continuous(delta1 = 0.5, delta2 = 0.5, sd1 = 1, sd2 = 1,
+                         rho = 0.5, r = 2, alpha = 0.025, beta = 0.2,
+                         known_var = TRUE)
+  out <- plot(ss_r2, type = "power_curve", n_points = 3)
+  expect_equal(out$n1, 2 * out$n2)
+  out <- plot(ss_r2, type = "sample_size_rho", rho_range = 0.5)
+  expect_equal(out$n2, ss_r2$n2)
+
+  # A power object has no r, which is then the realized ratio n1 / n2
+  pw_r2 <- power2Continuous(n1 = 120, n2 = 60, delta1 = 0.5, delta2 = 0.5,
+                            sd1 = 1, sd2 = 1, rho = 0.5, alpha = 0.025,
+                            known_var = TRUE)
+  out <- plot(pw_r2, type = "power_curve", n_points = 3)
+  expect_equal(out$n1, 2 * out$n2)
+  # The power of the object is the target, so its own size is returned
+  out <- plot(pw_r2, type = "sample_size_rho", rho_range = 0.5)
+  expect_equal(out$n2, 60)
+
+  pw_bin <- power2BinaryApprox(n1 = 200, n2 = 100, p11 = 0.40, p12 = 0.35,
+                               p21 = 0.25, p22 = 0.20, rho1 = 0.5, rho2 = 0.5,
+                               alpha = 0.025, Test = "AN")
+  out <- plot(pw_bin, type = "sample_size_rho", rho_range = 0.5)
+  expect_equal(out$n2, 100)
+})
+
+test_that("a design without sample sizes uses the default window", {
+  # An object that carries the parameters alone, as a list
+  pdf(NULL); on.exit(dev.off())
+  design <- structure(list(delta1 = 0.3, delta2 = 0.3, sd1 = 1, sd2 = 1,
+                           rho = 0.5, alpha = 0.025, known_var = TRUE),
+                      class = "twoCoprimary")
+  out <- plot(design, type = "power_curve", n_points = 4)
+  expect_equal(out$n2, c(50, 100, 150, 200))
+  expect_equal(out$n1, out$n2)
+})
+
+test_that("effect_contour is refused for other endpoint types", {
+  pdf(NULL); on.exit(dev.off())
+  expect_error(plot(ss_bin_ap, type = "effect_contour", n_points = 3),
+               "only available for continuous endpoints", fixed = TRUE)
+})

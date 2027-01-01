@@ -216,3 +216,52 @@ test_that("print.twoCoprimary handles unbalanced designs", {
   expect_output(print(result), "n1.*=.*100")
   expect_output(print(result), "n2.*=.*50")
 })
+
+# ==============================================================================
+# Titles and number formats
+# ==============================================================================
+
+test_that("the title names the endpoints of every result", {
+  title <- function(x) capture.output(print(x))[2]
+  expect_equal(
+    title(ss1Continuous(delta = 0.5, sd = 1, r = 1, alpha = 0.025, beta = 0.2)),
+    "Sample size calculation for single continuous endpoint")
+  expect_equal(
+    title(ss1BinaryApprox(p1 = 0.6, p2 = 0.4, r = 1, alpha = 0.025, beta = 0.2,
+                          Test = "AN")),
+    "Sample size calculation for single binary endpoint")
+  expect_equal(
+    title(ss1Count(r1 = 1, r2 = 1.25, nu = 0.8, t = 1, r = 1, alpha = 0.025,
+                   beta = 0.2)),
+    "Sample size calculation for single count endpoint")
+  expect_equal(
+    title(power2MixedContinuousBinary(n1 = 50, n2 = 50, delta = 0.5, sd = 1,
+                                      p1 = 0.6, p2 = 0.4, rho = 0.5,
+                                      alpha = 0.025, Test = "AN")),
+    "Power calculation for mixed continuous and binary co-primary endpoints")
+  # An object that carries no endpoint parameter
+  expect_equal(title(structure(data.frame(n1 = 10, n2 = 10, N = 20),
+                               class = c("twoCoprimary", "data.frame"))),
+               "Sample size calculation for co-primary endpoints")
+})
+
+test_that("numbers are printed without trailing zeros", {
+  line <- function(x, name) {
+    shown <- capture.output(print(x))
+    trimws(sub(".*=", "", grep(paste0("^ *", name, " ="), shown, value = TRUE)))
+  }
+  result <- power2Continuous(n1 = 100, n2 = 50, delta1 = 0.5, delta2 = 0.9,
+                             sd1 = 1, sd2 = 1, rho = 0.3, alpha = 0.025,
+                             known_var = FALSE, nMC = 250)
+  expect_equal(line(result, "n1"), "100")
+  expect_equal(line(result, "delta"), "0.5, 0.9")
+  expect_equal(line(result, "alpha"), "0.025")
+  expect_equal(line(result, "nMC"), "250")
+
+  # A power that rounds to one at six decimals keeps one decimal, and a
+  # missing value is shown as NA
+  result$powerCoprimary <- 1 - 1e-8
+  result$power1 <- NA
+  expect_equal(line(result, "powerCoprimary"), "1.0")
+  expect_equal(line(result, "power1"), "NA")
+})
