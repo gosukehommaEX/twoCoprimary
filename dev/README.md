@@ -41,7 +41,7 @@ in a vignette.
 1. `fuzz_all_functions.R` — does anything error, warn or return nonsense
    anywhere in the parameter space?
 2. `audit_all_functions.R` — does every function still honour its contract?
-3. the five `reproduce_*.R` scripts — does the package still return what the
+3. the seven `reproduce_*.R` scripts — does the package still return what the
    articles it implements printed?
 4. the `verify_*.R` scripts for anything that changed in this release
 5. `audit_prose_claims.R` — does every statement the prose makes about paths,
@@ -56,7 +56,7 @@ in a vignette.
 ## The scripts
 
 ### `audit_all_functions.R`
-Exhaustive contract audit, about 470 checks in thirteen parts: documented
+Exhaustive contract audit, about 530 checks in thirteen parts: documented
 arguments against formals and documented return values against the actual
 columns; the structure of every shape of object the package returns; the
 probability identities that any correct power function satisfies; the
@@ -71,7 +71,7 @@ Writes `audit_all_functions.log`, `.csv` and `_timing.csv`.
 
 ### `fuzz_all_functions.R`
 Exhaustive sweep of every exported function over its whole documented domain,
-about twenty-five thousand calls with the grids made dense at the edges. Every
+about twenty-eight thousand calls with the grids made dense at the edges. Every
 call must return without an unexpected error, without a warning, and with a
 value that satisfies the contract of its type; calls listed as invalid must be
 refused; and each call runs under an elapsed time limit, so a loop that does
@@ -83,6 +83,19 @@ passed over. Writes `fuzz_all_functions.log` and `.csv`.
 ### `reproduce_Sozu_et_al_2011.R`
 Table 1 of Sozu, Sugimoto and Hamasaki (2011), two continuous endpoints, and
 its two single-endpoint columns. Exact reproduction expected.
+
+### `reproduce_Sugimoto_et_al_2012.R`
+Tables I to IV and the worked example of the Supporting Information of Sugimoto,
+Sozu and Hamasaki (2012): the power along the search, the constants of the
+sample size formula for two continuous endpoints, and the sample sizes, by
+`method = "newton"`. Exact reproduction expected at the printed precision. The
+closed form is compared with the same constants within one or two units of the
+third decimal.
+
+### `reproduce_Homma_closed_form.R`
+Tables 2, 3 and 4 of the article on the closed-form sample size formula for two
+continuous endpoints (Homma, in press), and the maximum reduction rates quoted
+in its text. Exact reproduction expected at the printed precision.
 
 ### `reproduce_Sozu_et_al_2010.R`
 Table III of Sozu, Sugimoto and Hamasaki (2010), two binary endpoints under the
@@ -182,7 +195,7 @@ rebuild during a release carrying the same version. The last two parts exist so
 that neither the index nor the results can go quietly out of date.
 
 ### `reproduce_helpers.R`
-Shared logging and comparison machinery for the five `reproduce_*.R` scripts.
+Shared logging and comparison machinery for the seven `reproduce_*.R` scripts.
 Not run on its own.
 
 ## `dev/out/`

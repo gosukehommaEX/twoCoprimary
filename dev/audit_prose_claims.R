@@ -196,7 +196,7 @@ stated_in <- function(path, pattern, words = FALSE) {
 
 check_count <- function(label, stated, actual) {
   if (length(stated) != 1L || is.na(stated)) {
-    say("  skip  ", label, " (not stated in the text)")
+    say("  skip  ", label, " (not stated in the text, or stated for another version)")
   } else if (stated != actual) {
     fail(label, ": the text says ", stated, ", the source has ", actual)
   } else {
@@ -206,6 +206,7 @@ check_count <- function(label, stated, actual) {
 
 news <- read_prose("NEWS.md")
 sec_111 <- sub("(?s)# twoCoprimary 1\\.1\\.0.*", "", news, perl = TRUE)
+sec_111 <- sub("(?s)^.*(?=# twoCoprimary 1\\.1\\.1)", "", sec_111, perl = TRUE)
 bugs_block <- sub("(?s)## Performance.*", "", sec_111, perl = TRUE)
 bug_bullets <- length(regmatches(bugs_block, gregexpr("\n\\* ", bugs_block))[[1]])
 
@@ -218,15 +219,32 @@ imports <- trimws(strsplit(desc0[1, "Imports"], ",")[[1]])
 imports <- sub("\\s*\\(.*", "", imports)
 n_imports_nonbase <- sum(!(imports %in% BASE_PKGS))
 
+# The published article describes the version it names, so its number of
+# functions and vignettes is compared with the sources, and its submission
+# files are checked, only while DESCRIPTION carries that version. Later
+# versions add functions and vignettes, and the article no longer changes.
+article_version <- if (file.exists(manuscript)) {
+  m <- read_prose(manuscript)
+  regmatches(m, regexpr("(?<=\\(version )[0-9.]+", m, perl = TRUE))
+} else {
+  character(0)
+}
+article_is_settled <- length(article_version) == 1L &&
+  article_version != desc0[1, "Version"]
+stated_for_this_version <- function(path, pattern) {
+  if (article_is_settled) NA_integer_ else stated_in(path, pattern)
+}
+
 check_count("defects fixed in 1.1.1, cran-comments vs NEWS bullets",
             stated_in("cran-comments.md", "fixes \\d+ defects"), bug_bullets)
 check_count("exported functions, manuscript vs NAMESPACE",
-            stated_in(manuscript, "\\d+ exported functions"), length(exported))
+            stated_for_this_version(manuscript, "\\d+ exported functions"),
+            length(exported))
 check_count("non-base packages, manuscript vs DESCRIPTION Imports less base R",
             stated_in(manuscript, "[a-z]+ non-base packages", words = TRUE),
             n_imports_nonbase)
 check_count("vignettes, manuscript vs vignettes/",
-            stated_in(manuscript, "\\d+ vignettes"),
+            stated_for_this_version(manuscript, "\\d+ vignettes"),
             length(list.files("vignettes", "\\.Rmd$")))
 
 # Cell counts come from the reproduction logs rather than from a directory.
@@ -339,7 +357,10 @@ say("  printed on every run so that they cannot be forgotten.")
 say("")
 
 rpkg_file <- file.path(repo_root, "04_Manuscript", "_Rpackages.txt")
-if (file.exists(manuscript) && file.exists(rpkg_file)) {
+if (article_is_settled) {
+  say("  note  the article describes version ", article_version,
+      ", package listing not checked")
+} else if (file.exists(manuscript) && file.exists(rpkg_file)) {
   named <- unique(regmatches(
     read_prose(manuscript),
     gregexpr("(?<=CRANpkg\\{)[A-Za-z0-9.]+(?=\\})", read_prose(manuscript), perl = TRUE)

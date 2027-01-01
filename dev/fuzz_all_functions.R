@@ -606,10 +606,109 @@ probe("ss2MixedContinuousBinary", "Fisher, r = 1, beta = 0.2",
 section_done(t0, "two endpoint sample sizes")
 
 # ==========================================================================
+t0 <- section("K2. Closed form, Newton-Raphson and the two effect size summaries")
+# ==========================================================================
+
+# The Newton-Raphson algorithm must reach the target power, and the closed form
+# must return a sample size close to it, within the relative errors that
+# ?ss2Continuous documents with a margin for the designs outside that range.
+v_newton <- function(target) {
+  force(target)
+  function(x) {
+    bad <- v_obj(x)
+    if (nzchar(bad)) return(bad)
+    pw <- power2Continuous(x$n1, x$n2, x$delta1, x$delta2, x$sd1, x$sd2, x$rho,
+                           x$alpha)$powerCoprimary
+    if (pw < target - 1e-9) sprintf("power %.10f is below the target", pw) else ""
+  }
+}
+v_near <- function(reference, tolerance) {
+  force(reference)
+  force(tolerance)
+  function(x) {
+    bad <- v_obj(x)
+    if (nzchar(bad)) return(bad)
+    if (abs(x$n2 - reference) > 1 + tolerance * reference) {
+      return(sprintf("n2 = %g against %g by Newton-Raphson", x$n2, reference))
+    }
+    ""
+  }
+}
+for (kappa in c(1, 1 + 1e-9, 1.05, 1.2, 1.4, 2, 5, 50)) {
+  for (rho in c(-0.999999, -0.9, -0.5, 0, 0.3, 0.8, 0.95, 0.99, 0.999999)) {
+    for (a in c(0.0005, 0.025, 0.1, 0.2)) {
+      for (beta in c(0.01, 0.1, 0.2, 0.5)) {
+        # With a target power near one half and a strongly negative correlation
+        # the Newton-Raphson algorithm can fail to converge, as documented
+        if (beta == 0.5 && rho < -0.5) next
+        case <- sprintf("kappa = %g, rho = %g, alpha = %g, beta = %g", kappa,
+                        rho, a, beta)
+        nr <- probe("ss2Continuous newton", case,
+                    ss2Continuous(delta1 = 0.1 * kappa, delta2 = 0.1, sd1 = 1,
+                                  sd2 = 1, rho = rho, r = 1, alpha = a,
+                                  beta = beta, method = "newton"),
+                    v_newton(1 - beta))
+        probe("ss2Continuous closed-form", case,
+              ss2Continuous(delta1 = 0.1 * kappa, delta2 = 0.1, sd1 = 1,
+                            sd2 = 1, rho = rho, r = 1, alpha = a, beta = beta,
+                            method = "closed-form"),
+              v_near(nr$n2, if (rho <= 0.9 && beta <= 0.3) 0.01 else 0.15))
+      }
+    }
+  }
+}
+for (r in c(0.1, 0.5, 1, 1.5, 3, 7.3)) {
+  for (m in c("closed-form", "newton")) {
+    probe(paste("ss2Continuous", m), sprintf("r = %g, second endpoint stronger", r),
+          ss2Continuous(delta1 = 3, delta2 = 50, sd1 = 10, sd2 = 120, rho = 0.4,
+                        r = r, alpha = 0.025, beta = 0.1, method = m), v_obj)
+  }
+}
+
+v_rate <- function(x) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x)) return("not a number")
+  if (x < 0 || x >= 1) return(sprintf("%g is outside [0, 1)", x))
+  ""
+}
+for (a in c(1e-6, 0.0005, 0.025, 0.1, 0.45)) {
+  for (beta in c(1e-6, 0.01, 0.1, 0.2, 0.5)) {
+    previous <- 1
+    for (kappa in c(1, 1 + 1e-9, 1.05, 1.2, 1.4, 2, 5, 50, 1e6)) {
+      rate <- probe("rmax2Continuous",
+                    sprintf("kappa = %g, alpha = %g, beta = %g", kappa, a, beta),
+                    rmax2Continuous(kappa, a, beta), function(x) {
+                      bad <- v_rate(x)
+                      if (nzchar(bad)) return(bad)
+                      if (x > previous + 1e-9) "increases with kappa" else ""
+                    })
+      previous <- rate
+    }
+    for (eps in c(1e-6, 0.01, 0.05, 0.2, 0.5, 0.999999)) {
+      probe("kappastar2Continuous",
+            sprintf("epsilon = %g, alpha = %g, beta = %g", eps, a, beta),
+            kappastar2Continuous(eps, a, beta), function(x) {
+              if (!is.finite(x) || x < 1) return(sprintf("threshold %g", x))
+              back <- rmax2Continuous(x, a, beta)
+              if (back > eps + 1e-8) return(sprintf("rate %g at the threshold", back))
+              if (x > 1 && abs(back - eps) > 1e-8) {
+                return(sprintf("rate %g is not the tolerance", back))
+              }
+              ""
+            })
+    }
+  }
+}
+section_done(t0, "closed form, Newton-Raphson and summaries")
+
+# ==========================================================================
 t0 <- section("L. The unified interfaces, design_table, plot and print")
 # ==========================================================================
 shapes <- list(
   ss_cont = ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, TRUE),
+  ss_closed = ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, TRUE,
+                            method = "closed-form"),
+  ss_newton = ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, TRUE,
+                            method = "newton"),
   pw_cont = power2Continuous(60, 60, 0.5, 0.5, 1, 1, 0.5, 0.025, TRUE),
   ss_binap = ss2BinaryApprox(0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 1, 0.025, 0.2, "AN"),
   pw_binap = power2BinaryApprox(80, 80, 0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 0.025, "AN"),
@@ -692,6 +791,13 @@ unified <- list(
                                          sd2 = 1, rho = 0.5, power = 0.8,
                                          r = 2, alpha = 0.025)),
        b = quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 2, 0.025, 0.2))),
+  list(id = "continuous size, closed form",
+       a = quote(twoCoprimary2Continuous(delta1 = 0.5, delta2 = 0.5, sd1 = 1,
+                                         sd2 = 1, rho = 0.5, power = 0.8,
+                                         r = 2, alpha = 0.025,
+                                         method = "closed-form")),
+       b = quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 2, 0.025, 0.2,
+                               method = "closed-form"))),
   list(id = "binary approx power",
        a = quote(twoCoprimary2BinaryApprox(n1 = 80, n2 = 80, p11 = 0.6,
                                            p12 = 0.5, p21 = 0.4, p22 = 0.3,
@@ -880,6 +986,21 @@ bad <- list(
   quote(power2MixedCountContinuous(300, 300, 1, 1.25, 0.8, 1, -50, 0, 250, 0.95, 0.5, 0.025)),
   quote(ss2Continuous(0.5, 0.5, 1, 1, 1, 1, 0.025, 0.2)),
   quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, known_var = "yes")),
+  quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, method = "exact")),
+  quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, FALSE, 100, "newton")),
+  quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, FALSE, 100, "closed-form")),
+  quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.6, method = "closed-form")),
+  quote(rmax2Continuous(0.99, 0.025, 0.2)),
+  quote(rmax2Continuous(c(1, 2), 0.025, 0.2)),
+  quote(rmax2Continuous(1, 0, 0.2)),
+  quote(rmax2Continuous(1, 0.025, 1)),
+  quote(rmax2Continuous(1, 0.025, 0.98)),
+  quote(kappastar2Continuous(0, 0.025, 0.2)),
+  quote(kappastar2Continuous(1, 0.025, 0.2)),
+  quote(kappastar2Continuous(c(0.05, 0.1), 0.025, 0.2)),
+  quote(kappastar2Continuous(0.05, 1, 0.2)),
+  quote(kappastar2Continuous(0.05, 0.025, 0)),
+  quote(kappastar2Continuous(0.05, 0.025, 0.98)),
   quote(ss2BinaryApprox(0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 1, 0.025, 0.2, "Fisher")),
   quote(ss2BinaryExact(0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 1, 0.025, 0.2, "AN")),
   quote(ss2MixedContinuousBinary(0, 1, 0.6, 0.4, 0.5, 1, 0.025, 0.2, "AN")),

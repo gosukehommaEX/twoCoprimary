@@ -110,6 +110,10 @@ The package supports five combinations of co-primary endpoints:
 - `ss2Continuous()`: Sample size calculation
 - `power2Continuous()`: Power calculation
 - `twoCoprimary2Continuous()`: Unified interface for both
+- `rmax2Continuous()`: Largest reduction of the sample size that the correlation can bring
+- `kappastar2Continuous()`: Ratio of the effect sizes above which this reduction is small
+
+For known variances, the `method` argument of `ss2Continuous()` also offers a noniterative closed-form formula (Homma, in press) and a Newton-Raphson algorithm (Sugimoto et al., 2012).
 
 **Reference**: Sozu et al. (2011)
 
@@ -348,7 +352,7 @@ All methods in this package follow a similar computational approach:
 1. **Specify design parameters**: Effect sizes, probabilities, standard deviations, etc.
 2. **Specify correlation**: Between endpoints
 3. **Specify error rates**: Type I error $\alpha$ (typically 0.025 for one-sided) and Type II error $\beta$ (typically 0.2 for 80% power)
-4. **Calculate sample size**: Using iterative algorithms
+4. **Calculate sample size**: Using iterative algorithms, or optionally a closed-form formula for two continuous endpoints
 5. **Verify power**: Confirm that calculated sample size achieves target power
 
 ## Detailed Vignettes
@@ -356,12 +360,15 @@ All methods in this package follow a similar computational approach:
 For detailed methodology, examples, and validation against published results, please see:
 
 1. `vignette("two-continuous-endpoints")`: Two continuous endpoints
-2. `vignette("two-binary-endpoints-approx")`: Two binary endpoints (asymptotic)
-3. `vignette("two-binary-endpoints-exact")`: Two binary endpoints (exact)
-4. `vignette("mixed-continuous-binary")`: Mixed continuous and binary
-5. `vignette("mixed-count-continuous")`: Mixed count and continuous
+2. `vignette("two-continuous-endpoints-closed-form")`: Two continuous endpoints (closed-form sample size)
+3. `vignette("two-binary-endpoints-approx")`: Two binary endpoints (asymptotic)
+4. `vignette("two-binary-endpoints-exact")`: Two binary endpoints (exact)
+5. `vignette("mixed-continuous-binary")`: Mixed continuous and binary
+6. `vignette("mixed-count-continuous")`: Mixed count and continuous
 
 ## References
+
+Homma, G. A noniterative closed-form sample size formula for clinical trials with two co-primary continuous endpoints. *Pharmaceutical Statistics*, in press.
 
 Homma, G., & Yoshida, T. (2024). Sample size calculation in clinical trials with two co-primary endpoints including overdispersed count and continuous outcomes. *Pharmaceutical Statistics*, 23(1), 46-59.
 
@@ -372,3 +379,5 @@ Sozu, T., Sugimoto, T., & Hamasaki, T. (2010). Sample size determination in clin
 Sozu, T., Sugimoto, T., & Hamasaki, T. (2011). Sample size determination in superiority clinical trials with multiple co-primary correlated endpoints. *Journal of Biopharmaceutical Statistics*, 21(4), 650-668.
 
 Sozu, T., Sugimoto, T., & Hamasaki, T. (2012). Sample size determination in clinical trials with multiple co-primary endpoints including mixed continuous and binary variables. *Biometrical Journal*, 54(5), 716-729.
+
+Sugimoto, T., Sozu, T., & Hamasaki, T. (2012). A convenient formula for sample size calculations in clinical trials with multiple co-primary continuous endpoints. *Pharmaceutical Statistics*, 11(2), 118-128.

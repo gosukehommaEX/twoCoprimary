@@ -129,7 +129,8 @@ expected <- c(
   "Journal of Biopharmaceutical Statistics}, 21(4), 650-668",
   "Biometrical Journal}, 54(5), 716-729",
   "Pharmaceutical Statistics}, 23(1), 46-59",
-  "Medical Research}, 34(11), 2183-2201"
+  "Medical Research}, 34(11), 2183-2201",
+  "Pharmaceutical Statistics}, 11(2), 118-128"
 )
 wrong <- c(
   "34(1), 1-19", "2219-2227", "23(3), 368-392", "Kanou",

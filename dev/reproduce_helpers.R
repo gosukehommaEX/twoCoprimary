@@ -1,4 +1,4 @@
-# Shared machinery for the five dev/reproduce_*.R scripts, each of which
+# Shared machinery for the seven dev/reproduce_*.R scripts, each of which
 # reproduces the published tables of one of the source articles.
 #
 # The scripts are not a substitute for dev/audit_all_functions.R. That file asks

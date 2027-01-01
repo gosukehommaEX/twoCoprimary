@@ -557,7 +557,8 @@ calculate_sample_size_for_plot <- function(x, endpoint_type, rho_value,
       rho = rho_value, r = r,
       alpha = x$alpha, beta = beta,
       known_var = ifelse("known_var" %in% names(x), x$known_var, TRUE),
-      nMC = ifelse("nMC" %in% names(x) && !is.na(x$nMC), x$nMC, 1000)
+      nMC = ifelse("nMC" %in% names(x) && !is.na(x$nMC), x$nMC, 1000),
+      method = if ("method" %in% names(x)) x$method else "search"
     )
   } else if (endpoint_type == "binary") {
     if (as.character(x$Test) %in% EXACT_BINARY_TESTS) {

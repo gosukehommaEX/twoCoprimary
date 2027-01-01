@@ -16,7 +16,8 @@ twoCoprimary2Continuous(
   r = NULL,
   alpha = 0.025,
   known_var = TRUE,
-  nMC = 10000
+  nMC = 10000,
+  method = "search"
 )
 }
 \arguments{
@@ -45,6 +46,10 @@ unknown (FALSE). Default is TRUE.}
 
 \item{nMC}{Number of Monte Carlo simulations when known_var = FALSE.
 Default is 10000.}
+
+\item{method}{Method of the sample size calculation, \code{"search"}
+(default), \code{"closed-form"} or \code{"newton"}; see
+\code{\link{ss2Continuous}}. Not used for the power calculation.}
 }
 \value{
 An object of class "twoCoprimary" containing either:

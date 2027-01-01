@@ -38,6 +38,8 @@ navbar:
       - text: -------
       - text: "Two Continuous Endpoints"
         href: articles/two-continuous-endpoints.html
+      - text: "Two Continuous Endpoints (Closed-Form Sample Size)"
+        href: articles/two-continuous-endpoints-closed-form.html
       - text: "Two Binary Endpoints (Asymptotic)"
         href: articles/two-binary-endpoints-approx.html
       - text: "Two Binary Endpoints (Exact)"
@@ -63,6 +65,8 @@ reference:
   - power2Continuous
   - twoCoprimary2Continuous
   - ss1Continuous
+  - rmax2Continuous
+  - kappastar2Continuous
 
 - title: "Two Binary Endpoints (Asymptotic Methods)"
   desc: >

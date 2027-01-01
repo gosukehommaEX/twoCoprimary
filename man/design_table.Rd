@@ -15,7 +15,8 @@ design_table(
   known_var = TRUE,
   nMC = 1000,
   output_var = NULL,
-  n_grid = 100
+  n_grid = 100,
+  method = "search"
 )
 }
 \arguments{
@@ -74,6 +75,11 @@ tests read their p-values off a distribution and ignore this argument. A
 finer grid locates the maximum more accurately at a proportionally higher
 computational cost, and the default reproduces the results of earlier
 versions of the package.}
+
+\item{method}{Method of the sample size calculation for
+\code{endpoint_type = "continuous"}: \code{"search"} (default),
+\code{"closed-form"} or \code{"newton"}; see \code{\link{ss2Continuous}}.
+Not used for the power calculation and the other endpoint types.}
 }
 \value{
 A data.frame of class "twoCoprimary_table" with:

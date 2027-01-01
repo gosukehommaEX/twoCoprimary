@@ -158,6 +158,10 @@ print.twoCoprimary <- function(x, ...) {
     cat(sprintf("%15s = %s\n", "known_var", x$known_var))
   }
 
+  if ("method" %in% names(x)) {
+    cat(sprintf("%15s = %s\n", "method", x$method))
+  }
+
   if ("nMC" %in% names(x) && !is.na(x$nMC)) {
     cat(sprintf("%15s = %s\n", "nMC", format_value(x$nMC)))
   }

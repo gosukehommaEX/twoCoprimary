@@ -480,8 +480,8 @@ kable(comparison_exact_asymp,
 
 3. **Chi-squared test**:
    - Less conservative than Fisher
-   - May be anti-conservative for small samples
-   - Use with caution for $N < 200$
+   - Uses an asymptotic critical value, so the nominal level is not guaranteed
+   - Homma and Yoshida (2025) report exact sizes above $\alpha$ in most of the designs they tabulate and advise against its use at small to moderate sample sizes
 
 4. **Z-pooled and Fisher-midP**:
    - Intermediate between Fisher and chi-squared

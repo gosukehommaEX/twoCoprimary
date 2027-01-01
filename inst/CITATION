@@ -1,0 +1,13 @@
+bibentry(
+  bibtype = "Article",
+  title = paste("twoCoprimary: Sample Size and Power Calculation for Two",
+                "Co-Primary Endpoints in Clinical Trials"),
+  author = person("Gosuke", "Homma"),
+  journal = "The R Journal",
+  year = "2026",
+  volume = "18",
+  number = "4",
+  pages = "309--328",
+  doi = "10.32614/RJ-2026-065",
+  header = "To cite the twoCoprimary package in publications, please use:"
+)

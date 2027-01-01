@@ -14,7 +14,8 @@ ss2Continuous(
   alpha,
   beta,
   known_var = TRUE,
-  nMC = 10000
+  nMC = 10000,
+  method = "search"
 )
 }
 \arguments{
@@ -39,6 +40,12 @@ unknown (FALSE). If TRUE, power is calculated analytically; if FALSE,
 Monte Carlo simulation is used}
 
 \item{nMC}{Number of Monte Carlo simulations when known_var = FALSE (default is 10000)}
+
+\item{method}{Calculation method. \code{"search"} (default) is the sequential
+search, \code{"closed-form"} the noniterative formula of Homma (in press),
+and \code{"newton"} the Newton-Raphson algorithm of Sugimoto et al. (2012).
+The last two need known_var = TRUE, and \code{"closed-form"} also needs a
+target power of at least 0.5 (beta <= 0.5)}
 }
 \value{
 A data frame with the following columns:
@@ -50,17 +57,21 @@ A data frame with the following columns:
 \item{beta}{Type II error rate}
 \item{known_var}{Variance assumption}
 \item{nMC}{Number of Monte Carlo simulations (NA if known_var = TRUE)}
+\item{method}{Calculation method, only when it is not \code{"search"}}
 \item{n1}{Required sample size for group 1}
 \item{n2}{Required sample size for group 2}
 \item{N}{Total sample size (n1 + n2)}
 }
 \description{
 Calculates the required sample size for a two-arm superiority trial with two
-co-primary continuous endpoints using sequential search algorithm.
+co-primary continuous endpoints using sequential search algorithm. For known
+variances, a noniterative closed-form formula and a Newton-Raphson algorithm
+are available as alternatives.
 }
 \details{
-This function uses a sequential search algorithm (Homma and Yoshida 2025,
-Algorithm 1) for both known and unknown variance cases:
+By default (\code{method = "search"}), this function uses a sequential search
+algorithm (Homma and Yoshida 2025, Algorithm 1) for both known and unknown
+variance cases:
 
 \strong{Step 1:} Initialize with sample sizes from single endpoint formulas.
 
@@ -78,6 +89,33 @@ For known variance, the standardized test statistics are:
 For unknown variance, t-statistics with \eqn{\nu = n_1 + n_2 - 2} degrees of
 freedom are used, and power is calculated using Monte Carlo simulation following
 Sozu et al. (2011).
+
+The other two methods solve the power equation for the non-centrality parameter
+\eqn{\lambda} of the endpoint with the smaller standardized effect size
+\eqn{\delta_w / \sigma_w}, and return
+\deqn{n_2 = \left\lceil \frac{(1 + 1 / r) \sigma_w^2}{\delta_w^2} \lambda^2
+\right\rceil, \quad n_1 = \lceil r n_2 \rceil.}
+\itemize{
+\item \code{method = "closed-form"} gives \eqn{\lambda} as an explicit
+function of the design. The bivariate normal distribution function is
+replaced by a 5-point Gauss-Legendre approximation based on Plackett's
+identity, and the power equation is solved by two Taylor expansions. For
+target powers of 0.70 to 0.95 and one-sided significance levels of 0.005
+to 0.05, the relative error of \eqn{n_2} before rounding up was at most
+about 0.14\% for correlations of -0.5 to 0.9 and about 1.1\% at 0.99
+(Homma, in press), so \code{"search"} is preferable for correlations
+above 0.95. When the value before rounding up is almost an integer, the
+sample size can be one subject per group off, and the power can then
+miss the target by a negligible amount.
+\item \code{method = "newton"} finds \eqn{\lambda} by the Newton-Raphson
+algorithm of Sugimoto et al. (2012), whose solution attains the target
+power. For target powers of about 0.5 or less and strongly negative
+correlations, the algorithm can fail to converge, and the function then
+stops with an error.
+}
+Both treat \eqn{n_1 = r n_2} as exact. When \eqn{r n_2} is not an integer,
+rounding \eqn{n_1} up adds power, and \code{"search"} can return a slightly
+smaller sample size.
 }
 \examples{
 # Sample size calculation with known variance
@@ -106,6 +144,20 @@ ss2Continuous(
   known_var = TRUE
 )
 
+# Noniterative closed-form formula
+ss2Continuous(
+  delta1 = 0.2,
+  delta2 = 0.2,
+  sd1 = 1,
+  sd2 = 1,
+  rho = 0.5,
+  r = 1,
+  alpha = 0.025,
+  beta = 0.1,
+  known_var = TRUE,
+  method = "closed-form"
+)
+
 \donttest{
 # Sample size calculation with unknown variance (uses sequential search)
 ss2Continuous(
@@ -131,4 +183,16 @@ superiority clinical trials with multiple co-primary correlated endpoints.
 Homma, G., & Yoshida, T. (2025). Exact power and sample size in clinical
 trials with two co-primary binary endpoints. \emph{Statistical Methods in
 Medical Research}, 34(11), 2183-2201.
+
+Homma, G. A noniterative closed-form sample size formula for clinical trials
+with two co-primary continuous endpoints. \emph{Pharmaceutical Statistics},
+in press.
+
+Sugimoto, T., Sozu, T., & Hamasaki, T. (2012). A convenient formula for
+sample size calculations in clinical trials with multiple co-primary
+continuous endpoints. \emph{Pharmaceutical Statistics}, 11(2), 118-128.
+}
+\seealso{
+\code{\link{rmax2Continuous}} and \code{\link{kappastar2Continuous}}
+for how much the correlation can reduce the sample size
 }

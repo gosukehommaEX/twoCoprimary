@@ -148,6 +148,11 @@ obj$pw2_mcc <- power2MixedCountContinuous(n1 = 300, n2 = 300, r1 = 1.0,
 obj$ss2_cont_r2 <- ss2Continuous(delta1 = 0.5, delta2 = 0.5, sd1 = 1, sd2 = 1,
                                  rho = 0.5, r = 2, alpha = 0.025, beta = 0.2,
                                  known_var = TRUE)
+# The method argument adds a column to the result, which is a shape of its own
+obj$ss2_cont_closed <- ss2Continuous(delta1 = 0.5, delta2 = 0.5, sd1 = 1,
+                                     sd2 = 1, rho = 0.5, r = 1, alpha = 0.025,
+                                     beta = 0.2, known_var = TRUE,
+                                     method = "closed-form")
 obj$pw2_cont_r2 <- power2Continuous(n1 = 200, n2 = 100, delta1 = 0.5,
                                     delta2 = 0.5, sd1 = 1, sd2 = 1, rho = 0.5,
                                     alpha = 0.025, known_var = TRUE)
@@ -164,8 +169,9 @@ part("Part 0. Coverage: every exported object is exercised somewhere below")
 # untested.
 exercised <- c(
   "corrbound2Binary", "corrbound2MixedCountContinuous", "dbibinom",
-  "design_table", "power2BinaryApprox", "power2BinaryExact", "power2Continuous",
-  "power2MixedContinuousBinary", "power2MixedCountContinuous", "rr1Binary",
+  "design_table", "kappastar2Continuous", "power2BinaryApprox", "power2BinaryExact", "power2Continuous",
+  "power2MixedContinuousBinary", "power2MixedCountContinuous",
+  "rmax2Continuous", "rr1Binary",
   "ss1BinaryApprox", "ss1Continuous", "ss1Count", "ss2BinaryApprox",
   "ss2BinaryExact", "ss2Continuous", "ss2MixedContinuousBinary",
   "ss2MixedCountContinuous", "twoCoprimary2BinaryApprox",
@@ -316,7 +322,7 @@ for (fn in sort(c(exercised, s3_methods))) {
 value_map <- list(
   ss1Continuous = obj$ss1_cont, ss1Count = obj$ss1_count,
   ss1BinaryApprox = obj$ss1_bin,
-  ss2Continuous = obj$ss2_cont, power2Continuous = obj$pw2_cont,
+  ss2Continuous = obj$ss2_cont_closed, power2Continuous = obj$pw2_cont,
   ss2BinaryApprox = obj$ss2_bin_ap, power2BinaryApprox = obj$pw2_bin_ap,
   ss2BinaryExact = obj$ss2_bin_ex, power2BinaryExact = obj$pw2_bin_ex,
   ss2MixedContinuousBinary = obj$ss2_mcb,
@@ -1064,6 +1070,21 @@ for (rr in c(1, 2)) {
                                         rho = 0.5, alpha = 0.025,
                                         known_var = TRUE)$powerCoprimary,
       0.8)
+    for (mm in c("newton", "closed-form")) {
+      local({
+        m_ <- mm
+        add_min(
+          sprintf("ss2Continuous.%s.r%d", m_, r_),
+          function() ss2Continuous(delta1 = 0.5, delta2 = 0.45, sd1 = 1,
+                                   sd2 = 1.1, rho = 0.5, r = r_, alpha = 0.025,
+                                   beta = 0.2, known_var = TRUE, method = m_),
+          function(n1, n2) power2Continuous(n1 = n1, n2 = n2, delta1 = 0.5,
+                                            delta2 = 0.45, sd1 = 1, sd2 = 1.1,
+                                            rho = 0.5, alpha = 0.025,
+                                            known_var = TRUE)$powerCoprimary,
+          0.8)
+      })
+    }
     for (tt in c("AN", "ANc", "AS", "ASc")) {
       local({
         t_ <- tt
@@ -1148,6 +1169,29 @@ for (spec in minimality) {
     })
   })
 }
+
+check("rmax2Continuous.limit",
+      "the maximum reduction rate is the limit of the reduction as the correlation approaches one", {
+  # Tiny effect sizes make the rounding of the sample size negligible
+  size <- function(rho) ss2Continuous(delta1 = 0.012, delta2 = 0.01, sd1 = 1,
+                                      sd2 = 1, rho = rho, r = 1, alpha = 0.025,
+                                      beta = 0.2, method = "newton")$n2
+  reduction <- 1 - size(1 - 1e-12) / size(0)
+  rate <- rmax2Continuous(kappa = 1.2, alpha = 0.025, beta = 0.2)
+  list(ok = abs(reduction - rate) < 1e-4,
+       obs = sprintf("reduction = %s, maximum reduction rate = %s",
+                     fmt(reduction), fmt(rate)))
+})
+
+check("kappastar2Continuous.inverse",
+      "the maximum reduction rate at the threshold is the tolerance", {
+  eps <- c(0.01, 0.05, 0.10, 0.15)
+  back <- vapply(eps, function(e) {
+    rmax2Continuous(kappastar2Continuous(e, 0.025, 0.1), 0.025, 0.1)
+  }, numeric(1))
+  list(ok = max(abs(back - eps)) < 1e-8,
+       obs = sprintf("tolerances %s give rates %s", fmt(eps, 2), fmt(back)))
+})
 
 # The sequential search stops at the first sample size reaching the target on
 # the way down, which is a local statement. For the exact tests the power is
@@ -1782,6 +1826,12 @@ bad_calls <- list(
   list(id = "ss2BinaryApprox.Test", e = quote(ss2BinaryApprox(0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 1, 0.025, 0.2, "Fisher")), m = "ss2BinaryExact"),
   list(id = "ss2BinaryExact.Test", e = quote(ss2BinaryExact(0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 1, 0.025, 0.2, "AN")), m = "Test must be one of"),
   list(id = "ss2Continuous.rho", e = quote(ss2Continuous(0.5, 0.5, 1, 1, 1, 1, 0.025, 0.2)), m = "rho must be in"),
+  list(id = "ss2Continuous.method", e = quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, method = "exact")), m = "method must be one of"),
+  list(id = "ss2Continuous.method.unknown_var", e = quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, known_var = FALSE, method = "newton")), m = "needs known_var = TRUE"),
+  list(id = "ss2Continuous.method.power", e = quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.6, method = "closed-form")), m = "target power of at least 0.5"),
+  list(id = "rmax2Continuous.kappa", e = quote(rmax2Continuous(0.9, 0.025, 0.2)), m = "kappa must be at least 1"),
+  list(id = "rmax2Continuous.power", e = quote(rmax2Continuous(1, 0.025, 0.98)), m = "greater than alpha"),
+  list(id = "kappastar2Continuous.epsilon", e = quote(kappastar2Continuous(0, 0.025, 0.2)), m = "epsilon must be in"),
   list(id = "ss2Continuous.known_var", e = quote(ss2Continuous(0.5, 0.5, 1, 1, 0.5, 1, 0.025, 0.2, known_var = "yes")), m = "known_var must be logical"),
   list(id = "power2MixedContinuousBinary.Test", e = quote(power2MixedContinuousBinary(100, 100, 0.5, 1, 0.6, 0.4, 0.5, 0.025, "Boschloo")), m = "Test must be one of"),
   list(id = "power2MixedContinuousBinary.rho", e = quote(power2MixedContinuousBinary(100, 100, 0.5, 1, 0.6, 0.4, 1, 0.025, "AN")), m = "rho must be in"),

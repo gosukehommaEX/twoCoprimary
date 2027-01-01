@@ -39,6 +39,10 @@
 #'   endpoints. Default is TRUE.
 #' @param nMC Number of Monte Carlo simulations for certain calculations.
 #'   Default is 1000.
+#' @param method Method of the sample size calculation for
+#'   \code{endpoint_type = "continuous"}: \code{"search"} (default),
+#'   \code{"closed-form"} or \code{"newton"}; see \code{\link{ss2Continuous}}.
+#'   Not used for the power calculation and the other endpoint types.
 #' @param output_var Character string specifying which variable to output in
 #'   the result columns: "N" (total sample size, default for sample size
 #'   calculation) or "powerCoprimary" (co-primary power, default for power
@@ -148,7 +152,8 @@ design_table <- function(param_grid,
                          known_var = TRUE,
                          nMC = 1000,
                          output_var = NULL,
-                         n_grid = 100) {
+                         n_grid = 100,
+                         method = "search") {
 
   # Match endpoint_type
   endpoint_type <- match.arg(endpoint_type)
@@ -198,7 +203,7 @@ design_table <- function(param_grid,
           # Sample size calculation
           result <- calculate_ss_design_table(
             params, rho, r, alpha, beta, endpoint_type, Test, known_var, nMC,
-            n_grid
+            n_grid, method
           )
         }
 
@@ -374,7 +379,7 @@ calculate_power_design_table <- function(params, rho, endpoint_type,
 
 calculate_ss_design_table <- function(params, rho, r, alpha, beta,
                                       endpoint_type, Test, known_var, nMC,
-                                      n_grid = 100) {
+                                      n_grid = 100, method = "search") {
 
   if (endpoint_type == "continuous") {
     ss2Continuous(
@@ -382,7 +387,7 @@ calculate_ss_design_table <- function(params, rho, r, alpha, beta,
       sd1 = params$sd1, sd2 = params$sd2,
       rho = rho, r = r,
       alpha = alpha, beta = beta,
-      known_var = known_var, nMC = nMC
+      known_var = known_var, nMC = nMC, method = method
     )
 
   } else if (endpoint_type == "binary") {

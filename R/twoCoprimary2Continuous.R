@@ -19,6 +19,9 @@
 #'   unknown (FALSE). Default is TRUE.
 #' @param nMC Number of Monte Carlo simulations when known_var = FALSE.
 #'   Default is 10000.
+#' @param method Method of the sample size calculation, \code{"search"}
+#'   (default), \code{"closed-form"} or \code{"newton"}; see
+#'   \code{\link{ss2Continuous}}. Not used for the power calculation.
 #'
 #' @return An object of class "twoCoprimary" containing either:
 #'   \itemize{
@@ -59,7 +62,8 @@
 twoCoprimary2Continuous <- function(n1 = NULL, n2 = NULL,
                                     delta1, delta2, sd1, sd2, rho,
                                     power = NULL, r = NULL, alpha = 0.025,
-                                    known_var = TRUE, nMC = 1e4) {
+                                    known_var = TRUE, nMC = 1e4,
+                                    method = "search") {
 
   # Count NULL parameters
   n_null <- sum(is.null(n1), is.null(n2))
@@ -87,7 +91,7 @@ twoCoprimary2Continuous <- function(n1 = NULL, n2 = NULL,
       sd1 = sd1, sd2 = sd2,
       rho = rho, r = r,
       alpha = alpha, beta = beta,
-      known_var = known_var, nMC = nMC
+      known_var = known_var, nMC = nMC, method = method
     )
 
   } else {
