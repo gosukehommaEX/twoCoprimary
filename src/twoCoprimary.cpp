@@ -4,6 +4,14 @@
 #include <vector>
 using namespace Rcpp;
 
+// The R code calls the compiled routine by its registered symbol, so finding a
+// routine by a character string is switched off. Rcpp calls this function when
+// the library is loaded.
+// [[Rcpp::init]]
+void force_symbols(DllInfo *dll) {
+  R_forceSymbols(dll, TRUE);
+}
+
 // Conditional probability g(y2 | y1, N, p1, p2, gamma) of the bivariate
 // binomial distribution, equation (3) of Homma and Yoshida (2025).
 //

@@ -109,6 +109,14 @@ test_that("n_grid does not affect the tests that never order the outcomes", {
 # dbibinom: the compiled kernel
 # ==============================================================================
 
+test_that("the compiled kernel is called only by its registered symbol", {
+  # A lookup by a character string is switched off by R_forceSymbols()
+  expect_error(.Call("_twoCoprimary_dbibinom_g", 2L, 1L, 1L, 0.5, 0.1,
+                     PACKAGE = "twoCoprimary"))
+  expect_equal(twoCoprimary:::dbibinom_g(2L, 1L, 1L, 0.5, 0.1),
+               twoCoprimary:::.dbibinom_g_r(2, 1, 1, 0.5, 0.1))
+})
+
 test_that("the compiled kernel agrees with the R reference implementation", {
   g_r <- twoCoprimary:::.dbibinom_g_r
   g_cpp <- twoCoprimary:::dbibinom_g

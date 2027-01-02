@@ -39,6 +39,9 @@
   that the reference lines no longer cross them, and the label of the target
   power is no longer cut at the left edge.
 
+* The compiled code is called only by its registered symbol, which the
+  development version of R now asks for in a NOTE. The results are unchanged.
+
 ## Documentation
 
 * The website of the package has a cheat sheet, a single page of cards that

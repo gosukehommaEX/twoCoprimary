@@ -36,8 +36,8 @@ runs <- function(expr) {
 say("twoCoprimary version : ", as.character(utils::packageVersion("twoCoprimary")))
 say("run at               : ", format(Sys.time(), "%Y-%m-%d %H:%M:%S"))
 say("")
-check("version.is.1.1.1",
-      as.character(utils::packageVersion("twoCoprimary")) == "1.1.1",
+check("version.at.least.1.1.1",
+      utils::packageVersion("twoCoprimary") >= "1.1.1",
       paste("installed:", as.character(utils::packageVersion("twoCoprimary"))))
 say("")
 
