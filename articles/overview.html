@@ -49,6 +49,7 @@
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-exact.html">Two Binary Endpoints (Exact)</a></li>
     <li><a class="dropdown-item" href="../articles/mixed-continuous-binary.html">Mixed Continuous and Binary</a></li>
     <li><a class="dropdown-item" href="../articles/mixed-count-continuous.html">Mixed Count and Continuous</a></li>
+    <li><a class="dropdown-item" href="../articles/two-survival-endpoints.html">Two Survival Endpoints</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
@@ -213,12 +214,12 @@ is what enters the power formula above. The two coincide only for two
 continuous endpoints under a common correlation assumption across
 groups, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\gamma = \rho</annotation></semantics></math>.
-For the remaining four combinations
+For the remaining five combinations
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
 is a function of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
-and of the marginal parameters, and the package carries out the mapping
-internally.</p>
+and of the marginal parameters, for survival endpoints also of the
+copula, and the package carries out the mapping internally.</p>
 </div>
 <div class="section level3">
 <h3 id="impact-of-correlation">Impact of Correlation<a class="anchor" aria-label="anchor" href="#impact-of-correlation"></a>
@@ -247,7 +248,7 @@ independence. How much depends on the endpoint types and on how similar
 the individual powers are: across the tables in these vignettes the
 reduction as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
-moves from 0 to 0.8 reaches about 11% where the two endpoints carry
+moves from 0 to 0.8 reaches about 13% where the two endpoints carry
 comparable effect sizes, is a few per cent where they do not, and
 disappears once one endpoint needs so many more patients than the other
 that it alone fixes the sample size.</p>
@@ -256,7 +257,7 @@ that it alone fixes the sample size.</p>
 <div class="section level2">
 <h2 id="supported-endpoint-types">Supported Endpoint Types<a class="anchor" aria-label="anchor" href="#supported-endpoint-types"></a>
 </h2>
-<p>The package supports five combinations of co-primary endpoints:</p>
+<p>The package supports six combinations of co-primary endpoints:</p>
 <div class="section level3">
 <h3 id="two-continuous-endpoints">1. Two Continuous Endpoints<a class="anchor" aria-label="anchor" href="#two-continuous-endpoints"></a>
 </h3>
@@ -549,6 +550,73 @@ larger negative change from baseline)</li>
 <span><span class="co">#&gt;           alpha = 0.025</span></span>
 <span><span class="co">#&gt;            beta = 0.2</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="two-survival-endpoints">6. Two Survival Endpoints<a class="anchor" aria-label="anchor" href="#two-survival-endpoints"></a>
+</h3>
+<p><strong>Use case</strong>: Trials with two time-to-event outcomes
+(e.g., time to virologic failure and time to regimen failure)</p>
+<p><strong>Statistical model</strong>: Exponential survival times with
+proportional hazards, joined by a copula, and logrank tests for both
+endpoints</p>
+<p><strong>Key functions</strong>:</p>
+<ul>
+<li>
+<code><a href="../reference/ss2Survival.html">ss2Survival()</a></code>: Sample size calculation</li>
+<li>
+<code><a href="../reference/power2Survival.html">power2Survival()</a></code>: Power calculation</li>
+<li>
+<code><a href="../reference/twoCoprimary2Survival.html">twoCoprimary2Survival()</a></code>: Unified interface for
+both</li>
+<li>
+<code><a href="../reference/theta2Survival.html">theta2Survival()</a></code>: Association parameter of the copula
+for a correlation</li>
+</ul>
+<p><strong>Reference</strong>: Sugimoto et al. (2013)</p>
+<p><strong>Supported copulas</strong>:</p>
+<ul>
+<li>
+<code>"clayton"</code>: Late dependency</li>
+<li>
+<code>"gumbel"</code>: Early dependency</li>
+<li>
+<code>"frank"</code>: Symmetric dependency</li>
+</ul>
+<p><strong>Special considerations</strong>:</p>
+<ul>
+<li>The correlation is the one between the cumulative hazards, which
+equals the correlation between the exponential survival times</li>
+<li>The method does not apply when the event of one endpoint censors the
+other, as death does for the time to progression</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Example: Two survival endpoints</span></span>
+<span><span class="fu"><a href="../reference/ss2Survival.html">ss2Survival</a></span><span class="op">(</span></span>
+<span>  hr1 <span class="op">=</span> <span class="fl">0.7</span>, hr2 <span class="op">=</span> <span class="fl">0.7</span>,     <span class="co"># Hazard ratios (treatment / control)</span></span>
+<span>  surv1 <span class="op">=</span> <span class="fl">0.3</span>, surv2 <span class="op">=</span> <span class="fl">0.5</span>, <span class="co"># Control group survival at the end of the study</span></span>
+<span>  t_accrual <span class="op">=</span> <span class="fl">2</span>,            <span class="co"># Accrual period</span></span>
+<span>  t_followup <span class="op">=</span> <span class="fl">3</span>,           <span class="co"># Follow-up after the end of accrual</span></span>
+<span>  rho1 <span class="op">=</span> <span class="fl">0.5</span>, rho2 <span class="op">=</span> <span class="fl">0.5</span>,   <span class="co"># Correlations</span></span>
+<span>  copula <span class="op">=</span> <span class="st">"clayton"</span>,</span>
+<span>  r <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
+<span>  beta <span class="op">=</span> <span class="fl">0.2</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Sample size calculation for two survival co-primary endpoints</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;              n1 = 371</span></span>
+<span><span class="co">#&gt;              n2 = 371</span></span>
+<span><span class="co">#&gt;               N = 742</span></span>
+<span><span class="co">#&gt;              hr = 0.7, 0.7</span></span>
+<span><span class="co">#&gt;            surv = 0.3, 0.5</span></span>
+<span><span class="co">#&gt;       t_accrual = 2</span></span>
+<span><span class="co">#&gt;      t_followup = 3</span></span>
+<span><span class="co">#&gt;             rho = 0.5, 0.5</span></span>
+<span><span class="co">#&gt;          copula = clayton</span></span>
+<span><span class="co">#&gt;      allocation = 1</span></span>
+<span><span class="co">#&gt;           alpha = 0.025</span></span>
+<span><span class="co">#&gt;            beta = 0.2</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="impact-of-correlation-1">Impact of Correlation<a class="anchor" aria-label="anchor" href="#impact-of-correlation-1"></a>
@@ -557,7 +625,7 @@ larger negative change from baseline)</li>
 endpoints is the potential for <strong>sample size
 reduction</strong>.</p>
 <p>The table below illustrates this for two continuous endpoints:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Sample size at different correlation levels</span></span>
 <span><span class="va">correlations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">correlations</span>, <span class="kw">function</span><span class="op">(</span><span class="va">rho</span><span class="op">)</span> <span class="op">{</span></span>
@@ -664,6 +732,12 @@ and both endpoints have positive treatment effects.</p>
 <td>Asymptotic</td>
 <td>Accounts for overdispersion</td>
 </tr>
+<tr class="even">
+<td>Both survival</td>
+<td>Any</td>
+<td>Asymptotic</td>
+<td>Choice of the copula, no competing risks</td>
+</tr>
 </tbody>
 </table>
 <div class="section level3">
@@ -741,6 +815,9 @@ and binary</li>
 <li>
 <code><a href="../articles/mixed-count-continuous.html">vignette("mixed-count-continuous")</a></code>: Mixed count and
 continuous</li>
+<li>
+<code><a href="../articles/two-survival-endpoints.html">vignette("two-survival-endpoints")</a></code>: Two survival
+endpoints</li>
 </ol>
 </div>
 <div class="section level2">
@@ -771,6 +848,9 @@ Journal</em>, 54(5), 716-729.</p>
 formula for sample size calculations in clinical trials with multiple
 co-primary continuous endpoints. <em>Pharmaceutical Statistics</em>,
 11(2), 118-128.</p>
+<p>Sugimoto, T., Sozu, T., Hamasaki, T., &amp; Evans, S. R. (2013). A
+logrank test-based method for sizing clinical trials with two co-primary
+time-to-event endpoints. <em>Biostatistics</em>, 14(3), 409-421.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

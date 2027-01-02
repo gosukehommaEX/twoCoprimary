@@ -14,13 +14,15 @@ design_table(
   r = 1,
   alpha = 0.025,
   beta = 0.2,
-  endpoint_type = c("continuous", "binary", "mixed_cont_binary", "mixed_count_cont"),
+  endpoint_type = c("continuous", "binary", "mixed_cont_binary", "mixed_count_cont",
+    "survival"),
   Test = "AN",
   known_var = TRUE,
   nMC = 1000,
   output_var = NULL,
   n_grid = 100,
-  method = "search"
+  method = "search",
+  copula = NULL
 )
 ```
 
@@ -49,6 +51,12 @@ design_table(
   - For mixed count-continuous (power): n1, n2, r1, r2, nu, t, mu1, mu2,
     sd
 
+  - For survival endpoints (sample size): hr1, hr2, surv1, surv2,
+    t_accrual, t_followup
+
+  - For survival endpoints (power): n1, n2, hr1, hr2, surv1, surv2,
+    t_accrual, t_followup
+
 - rho_values:
 
   Numeric vector of correlation values to evaluate. Default is c(0, 0.3,
@@ -71,7 +79,7 @@ design_table(
 - endpoint_type:
 
   Character string specifying endpoint type: "continuous", "binary",
-  "mixed_cont_binary", or "mixed_count_cont".
+  "mixed_cont_binary", "mixed_count_cont", or "survival".
 
 - Test:
 
@@ -82,8 +90,8 @@ design_table(
   "Z-pool" and "Boschloo" route to the exact functions and are
   substantially more expensive. For
   `endpoint_type = "mixed_cont_binary"` the four asymptotic methods and
-  "Fisher" are available. Default is "AN". Not used for the continuous
-  and mixed count-continuous endpoint types.
+  "Fisher" are available. Default is "AN". Not used for the continuous,
+  mixed count-continuous and survival endpoint types.
 
 - known_var:
 
@@ -119,6 +127,14 @@ design_table(
   [`ss2Continuous`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Continuous.md).
   Not used for the power calculation and the other endpoint types.
 
+- copula:
+
+  Copula that joins the two survival times for
+  `endpoint_type = "survival"`: `"clayton"`, `"gumbel"` or `"frank"`;
+  see
+  [`power2Survival`](https://gosukehommaex.github.io/twoCoprimary/reference/power2Survival.md).
+  Required for that endpoint type, and not used for the others.
+
 ## Value
 
 A data.frame of class "twoCoprimary_table" with:
@@ -139,8 +155,10 @@ The calculation mode (sample size vs power) is automatically determined:
 
 - Otherwise: calculates sample size (requires r, alpha, beta)
 
-For binary endpoints with two correlations (rho1, rho2), both are set to
-the same value from rho_values for each calculation.
+For endpoint types with two correlations (rho1, rho2), which are the
+binary, mixed count-continuous and survival types, both are set to the
+same value from rho_values for each calculation. The result is NA where
+a correlation is outside the range that the parameters allow.
 
 The output format follows the style of Sozu et al. (2011), with
 parameters displayed in the leftmost columns and results for each
@@ -268,4 +286,34 @@ print(result_binary)
 #>  0.7 0.4 0.5 0.3     714     712      NA
 #>  0.6 0.5 0.5 0.3     776     776      NA
 #>  0.7 0.5 0.5 0.3     238     232      NA
+
+# Survival endpoints
+param_grid_survival <- expand.grid(
+  hr1 = c(0.7, 0.8),
+  hr2 = c(0.7, 0.8),
+  surv1 = 0.3,
+  surv2 = 0.5,
+  t_accrual = 2,
+  t_followup = 3
+)
+
+result_survival <- design_table(
+  param_grid = param_grid_survival,
+  rho_values = c(0, 0.5),
+  r = 1,
+  alpha = 0.025,
+  beta = 0.2,
+  endpoint_type = "survival",
+  copula = "clayton"
+)
+print(result_survival)
+#> 
+#> Design Comparison Table for Two Co-Primary Endpoints
+#> ======================================================
+#> 
+#>  hr1 hr2 surv1 surv2 t_accrual t_followup rho_0.0 rho_0.5
+#>  0.7 0.7   0.3   0.5         2          3     754     742
+#>  0.8 0.7   0.3   0.5         2          3    1198    1184
+#>  0.7 0.8   0.3   0.5         2          3    1626    1626
+#>  0.8 0.8   0.3   0.5         2          3    1822    1792
 ```

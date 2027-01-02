@@ -10,6 +10,7 @@
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/articles/two-binary-endpoints-exact.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints-closed-form.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints.html</loc></url>
+<url><loc>https://gosukehommaex.github.io/twoCoprimary/articles/two-survival-endpoints.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/authors.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/index.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/news/index.html</loc></url>
@@ -25,6 +26,7 @@
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/power2Continuous.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/power2MixedContinuousBinary.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/power2MixedCountContinuous.html</loc></url>
+<url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/power2Survival.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/print.twoCoprimary.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/print.twoCoprimary_table.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/rmax2Continuous.html</loc></url>
@@ -32,16 +34,20 @@
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss1BinaryApprox.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss1Continuous.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss1Count.html</loc></url>
+<url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss1Survival.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss2BinaryApprox.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss2BinaryExact.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss2Continuous.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss2MixedContinuousBinary.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss2MixedCountContinuous.html</loc></url>
+<url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/ss2Survival.html</loc></url>
+<url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/theta2Survival.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary-package.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2BinaryApprox.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2BinaryExact.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2Continuous.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2MixedContinuousBinary.html</loc></url>
 <url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2MixedCountContinuous.html</loc></url>
+<url><loc>https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2Survival.html</loc></url>
 </urlset>
 

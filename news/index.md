@@ -4,6 +4,26 @@
 
 ### New features
 
+- The package now covers two co-primary survival (time-to-event)
+  endpoints that are tested with the logrank test, by the method of
+  Sugimoto et al. (2013).
+  [`power2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/power2Survival.md)
+  calculates the power,
+  [`ss2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Survival.md)
+  the sample size, and
+  [`twoCoprimary2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2Survival.md)
+  is the unified interface to both. The joint distribution of the two
+  survival times is given by a Clayton, Gumbel or Frank copula, and
+  [`theta2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/theta2Survival.md)
+  converts the correlation between the cumulative hazards to the
+  association parameter of the copula.
+  [`ss1Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss1Survival.md)
+  calculates the sample size for a single survival endpoint.
+  [`design_table()`](https://gosukehommaex.github.io/twoCoprimary/reference/design_table.md),
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) support the
+  new endpoint type.
+
 - [`ss2Continuous()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Continuous.md)
   has a new argument `method`. The default, `"search"`, is the
   sequential search of the earlier versions, and its results are
@@ -28,6 +48,11 @@
   which this reduction is at most a chosen tolerance.
 
 ### Documentation
+
+- A new vignette, `two-survival-endpoints`, describes the method for two
+  survival endpoints, the effect of the copula and of the correlation on
+  the sample size, and the inputs of a design, with the ARDENT study as
+  the example.
 
 - A new vignette, `two-continuous-endpoints-closed-form`, describes the
   closed-form formula, the Newton-Raphson algorithm and the two new

@@ -109,9 +109,10 @@ the same patient, and it is the quantity supplied through the `rho`
 argument. The test-statistic-level correlation $`\gamma`$ is what enters
 the power formula above. The two coincide only for two continuous
 endpoints under a common correlation assumption across groups, where
-$`\gamma = \rho`$. For the remaining four combinations $`\gamma`$ is a
-function of $`\rho`$ and of the marginal parameters, and the package
-carries out the mapping internally.
+$`\gamma = \rho`$. For the remaining five combinations $`\gamma`$ is a
+function of $`\rho`$ and of the marginal parameters, for survival
+endpoints also of the copula, and the package carries out the mapping
+internally.
 
 ### Impact of Correlation
 
@@ -128,14 +129,14 @@ $`\gamma`$:
 reduces the required sample size compared to assuming independence. How
 much depends on the endpoint types and on how similar the individual
 powers are: across the tables in these vignettes the reduction as
-$`\rho`$ moves from 0 to 0.8 reaches about 11% where the two endpoints
+$`\rho`$ moves from 0 to 0.8 reaches about 13% where the two endpoints
 carry comparable effect sizes, is a few per cent where they do not, and
 disappears once one endpoint needs so many more patients than the other
 that it alone fixes the sample size.
 
 ## Supported Endpoint Types
 
-The package supports five combinations of co-primary endpoints:
+The package supports six combinations of co-primary endpoints:
 
 ### 1. Two Continuous Endpoints
 
@@ -429,6 +430,71 @@ ss2MixedCountContinuous(
 #>            beta = 0.2
 ```
 
+### 6. Two Survival Endpoints
+
+**Use case**: Trials with two time-to-event outcomes (e.g., time to
+virologic failure and time to regimen failure)
+
+**Statistical model**: Exponential survival times with proportional
+hazards, joined by a copula, and logrank tests for both endpoints
+
+**Key functions**:
+
+- [`ss2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Survival.md):
+  Sample size calculation
+- [`power2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/power2Survival.md):
+  Power calculation
+- [`twoCoprimary2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2Survival.md):
+  Unified interface for both
+- [`theta2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/theta2Survival.md):
+  Association parameter of the copula for a correlation
+
+**Reference**: Sugimoto et al. (2013)
+
+**Supported copulas**:
+
+- `"clayton"`: Late dependency
+- `"gumbel"`: Early dependency
+- `"frank"`: Symmetric dependency
+
+**Special considerations**:
+
+- The correlation is the one between the cumulative hazards, which
+  equals the correlation between the exponential survival times
+- The method does not apply when the event of one endpoint censors the
+  other, as death does for the time to progression
+
+``` r
+
+# Example: Two survival endpoints
+ss2Survival(
+  hr1 = 0.7, hr2 = 0.7,     # Hazard ratios (treatment / control)
+  surv1 = 0.3, surv2 = 0.5, # Control group survival at the end of the study
+  t_accrual = 2,            # Accrual period
+  t_followup = 3,           # Follow-up after the end of accrual
+  rho1 = 0.5, rho2 = 0.5,   # Correlations
+  copula = "clayton",
+  r = 1,
+  alpha = 0.025,
+  beta = 0.2
+)
+#> 
+#> Sample size calculation for two survival co-primary endpoints
+#> 
+#>              n1 = 371
+#>              n2 = 371
+#>               N = 742
+#>              hr = 0.7, 0.7
+#>            surv = 0.3, 0.5
+#>       t_accrual = 2
+#>      t_followup = 3
+#>             rho = 0.5, 0.5
+#>          copula = clayton
+#>      allocation = 1
+#>           alpha = 0.025
+#>            beta = 0.2
+```
+
 ## Impact of Correlation
 
 A key advantage of accounting for correlation between co-primary
@@ -496,6 +562,7 @@ when $`\gamma > 0`$ and both endpoints have positive treatment effects.
 | Both binary | Small/Medium | Exact | Better Type I error control, exact inference |
 | 1 Continuous + 1 Binary | Any | Asymptotic | Handles mixed types, biserial correlation |
 | 1 Count + 1 Continuous | Any | Asymptotic | Accounts for overdispersion |
+| Both survival | Any | Asymptotic | Choice of the copula, no competing risks |
 
 ### Decision Guidelines
 
@@ -545,6 +612,8 @@ results, please see:
     Mixed continuous and binary
 6.  [`vignette("mixed-count-continuous")`](https://gosukehommaex.github.io/twoCoprimary/articles/mixed-count-continuous.md):
     Mixed count and continuous
+7.  [`vignette("two-survival-endpoints")`](https://gosukehommaex.github.io/twoCoprimary/articles/two-survival-endpoints.md):
+    Two survival endpoints
 
 ## References
 
@@ -575,3 +644,7 @@ continuous and binary variables. *Biometrical Journal*, 54(5), 716-729.
 Sugimoto, T., Sozu, T., & Hamasaki, T. (2012). A convenient formula for
 sample size calculations in clinical trials with multiple co-primary
 continuous endpoints. *Pharmaceutical Statistics*, 11(2), 118-128.
+
+Sugimoto, T., Sozu, T., Hamasaki, T., & Evans, S. R. (2013). A logrank
+test-based method for sizing clinical trials with two co-primary
+time-to-event endpoints. *Biostatistics*, 14(3), 409-421.

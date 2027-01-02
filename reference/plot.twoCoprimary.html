@@ -34,6 +34,7 @@ the input object."><meta property="og:image" content="https://gosukehommaex.gith
     <li><a class="dropdown-item" href="../articles/two-binary-endpoints-exact.html">Two Binary Endpoints (Exact)</a></li>
     <li><a class="dropdown-item" href="../articles/mixed-continuous-binary.html">Mixed Continuous and Binary</a></li>
     <li><a class="dropdown-item" href="../articles/mixed-count-continuous.html">Mixed Count and Continuous</a></li>
+    <li><a class="dropdown-item" href="../articles/two-survival-endpoints.html">Two Survival Endpoints</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -117,8 +118,8 @@ determined from the object.</p></dd>
 
 <dt id="arg-rho-range">rho_range<a class="anchor" aria-label="anchor" href="#arg-rho-range"></a></dt>
 <dd><p>Correlation range for sample_size_rho plot. If NULL, the
-range is seq(0, 0.9, length.out = n_points) for continuous and mixed
-continuous-binary endpoints, and is derived from the Frechet-Hoeffding
+range is seq(0, 0.9, length.out = n_points) for continuous, mixed
+continuous-binary and survival endpoints, and is derived from the Frechet-Hoeffding
 bounds of the supplied marginal parameters for binary and mixed
 count-continuous endpoints.</p></dd>
 
@@ -166,8 +167,9 @@ using the <code>type</code> argument.</p>
 is to show how power changes with sample size.</p>
 <p>For sample size calculation results (when power is specified), the default
 is to show how required sample size changes with correlation.</p>
-<p>The function works with all endpoint types (continuous, binary, mixed)
-by automatically detecting the appropriate parameters from the input object.</p>
+<p>The function works with all endpoint types (continuous, binary, mixed,
+survival) by automatically detecting the appropriate parameters from the input
+object. The contour plot is available for continuous endpoints only.</p>
     </div>
 
     <div class="section level2">

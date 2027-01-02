@@ -83,6 +83,22 @@ continuous co-primary endpoint
   : Sample Size Calculation for a Single Count Endpoint (Negative
   Binomial)
 
+## Two Survival Endpoints
+
+Functions for clinical trials with two survival (time-to-event)
+co-primary endpoints tested with the logrank test
+
+- [`ss2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss2Survival.md)
+  : Sample Size Calculation for Two Co-Primary Survival Endpoints
+- [`power2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/power2Survival.md)
+  : Power Calculation for Two Co-Primary Survival Endpoints
+- [`twoCoprimary2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/twoCoprimary2Survival.md)
+  : Unified Interface for Two Co-Primary Survival Endpoints
+- [`ss1Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/ss1Survival.md)
+  : Sample Size Calculation for a Single Survival Endpoint
+- [`theta2Survival()`](https://gosukehommaex.github.io/twoCoprimary/reference/theta2Survival.md)
+  : Association Parameter of a Copula for Two Survival Endpoints
+
 ## Utility Functions
 
 Helper functions for correlation bounds and design comparisons

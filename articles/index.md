@@ -16,3 +16,5 @@
   Endpoints](https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints-closed-form.md):
 - [Two Continuous Co-Primary
   Endpoints](https://gosukehommaex.github.io/twoCoprimary/articles/two-continuous-endpoints.md):
+- [Two Survival Co-Primary
+  Endpoints](https://gosukehommaex.github.io/twoCoprimary/articles/two-survival-endpoints.md):

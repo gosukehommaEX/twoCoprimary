@@ -65,10 +65,10 @@ plot(
 - rho_range:
 
   Correlation range for sample_size_rho plot. If NULL, the range is
-  seq(0, 0.9, length.out = n_points) for continuous and mixed
-  continuous-binary endpoints, and is derived from the Frechet-Hoeffding
-  bounds of the supplied marginal parameters for binary and mixed
-  count-continuous endpoints.
+  seq(0, 0.9, length.out = n_points) for continuous, mixed
+  continuous-binary and survival endpoints, and is derived from the
+  Frechet-Hoeffding bounds of the supplied marginal parameters for
+  binary and mixed count-continuous endpoints.
 
 - col:
 
@@ -116,9 +116,10 @@ default is to show how power changes with sample size.
 For sample size calculation results (when power is specified), the
 default is to show how required sample size changes with correlation.
 
-The function works with all endpoint types (continuous, binary, mixed)
-by automatically detecting the appropriate parameters from the input
-object.
+The function works with all endpoint types (continuous, binary, mixed,
+survival) by automatically detecting the appropriate parameters from the
+input object. The contour plot is available for continuous endpoints
+only.
 
 ## Examples
 
