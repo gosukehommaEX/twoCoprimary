@@ -110,7 +110,9 @@ run_cheatsheet <- function(
   files <- c(
     draw("sample_size_rho.png", 7, 3.6, function() {
       graphics::par(mar = c(4.2, 4.2, 2.2, 0.8))
-      plot(env$ss)
+      # The cairo device of Windows cuts off the end of a rotated label, so the
+      # default label is written with a space at its end
+      plot(env$ss, ylab = "Sample Size per Group (n) ")
     }),
     draw("power_contour.png", 9, 4.4, function() {
       graphics::par(mfrow = c(1, 2), mar = c(4.2, 4.2, 2.2, 0.8))
