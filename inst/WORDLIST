@@ -20,6 +20,7 @@ Biometrics
 Biometrika
 Biopharmaceutical
 Biostatistics
+biostatistics
 Biserial
 biserial
 BN
@@ -31,14 +32,18 @@ cdot
 Chisq
 CIBIC
 CMD
+Codecov
 Cog11
 comonotone
 COPD
+Corrigendum
+corrigendum
 creatinine
 dichotomization
 dichotomizing
 doi
 Doody
+dt
 et
 exacerbations
 expiratory
@@ -57,6 +62,7 @@ infty
 interpretability
 IUT
 kappastar
+kxs
 lceil
 ldots
 leq
@@ -92,8 +98,10 @@ Sozu
 steelblue
 subseteq
 Sugimoto
+surv
 testthat
 th
+tolerability
 Trivedi
 virologic
 VMR

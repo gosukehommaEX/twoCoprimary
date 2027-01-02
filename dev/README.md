@@ -36,6 +36,11 @@ updated together. It exists because the code was swept exhaustively while the
 prose never was, which is how a claim corrected in the manuscript stayed wrong
 in a vignette.
 
+The cheat sheet of the package website has its own script, which is in
+`pkgdown/` and not here. It runs the code of the sheet, stops when the output
+differs from the output that the sheet shows, and draws the figures. Its header
+describes how to run it, before every update of the sheet.
+
 ## Order to run before a release
 
 1. `fuzz_all_functions.R` — does anything error, warn or return nonsense

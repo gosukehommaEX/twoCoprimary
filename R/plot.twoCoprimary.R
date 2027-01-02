@@ -79,7 +79,7 @@
 #' plot(result_power, type = "power_curve", n_range = c(50, 200))
 #'
 #' @export
-#' @importFrom graphics abline contour grid points text
+#' @importFrom graphics abline contour grid legend points text
 plot.twoCoprimary <- function(x, type = NULL, n_points = 50,
                               n_range = NULL, rho_range = NULL,
                               col = "steelblue", lwd = 2,
@@ -222,8 +222,10 @@ plot_power_curve <- function(x, endpoint_type, n_points, n_range,
     if ("beta" %in% names(x)) {
       target_power <- 1 - x$beta
       abline(h = target_power, col = "red", lty = 2)
+      # The text starts at the first point of the curve, because centered there
+      # it would be cut at the left edge of the plot
       text(n_range[1], target_power, sprintf("Target: %.1f%%", target_power * 100),
-           pos = 3, col = "red", cex = 0.8)
+           adj = c(0, -0.5), col = "red", cex = 0.8)
     } else if ("powerCoprimary" %in% names(x)) {
       abline(h = x$powerCoprimary, col = "darkgreen", lty = 2)
     }
@@ -243,45 +245,56 @@ plot_power_curve <- function(x, endpoint_type, n_points, n_range,
                                power == .(sprintf("%.3f", x$powerCoprimary)))
       } else {
         # Unbalanced design
-        label_text <- bquote(
-          atop(
-            n[2] == .(x$n2) * ',' ~ r == .(sprintf("%.2f", r)) * ',',
-            N == .(total_N) * ',' ~ power == .(sprintf("%.3f", x$powerCoprimary))
-          )
+        label_text <- c(
+          bquote(n[2] == .(x$n2) * ',' ~ r == .(sprintf("%.2f", r))),
+          bquote(N == .(total_N) * ',' ~ power == .(sprintf("%.3f", x$powerCoprimary)))
         )
       }
-      text(x$n2, x$powerCoprimary, label_text,
-           pos = 4, col = "darkgreen", cex = 0.8)
+      add_reference_label(label_text, "bottomright", "darkgreen")
     } else if ("n2" %in% names(x)) {
       current_n2 <- x$n2
-      # Find corresponding power
-      idx <- which.min(abs(n2_seq - current_n2))
+      # Power at the sample size of the object, which is not a point of the curve
+      # in general
+      current_power <- calculate_power_for_plot(x, endpoint_type, x$n1,
+                                                current_n2)$powerCoprimary
       abline(v = current_n2, col = "red", lty = 2)
-      points(current_n2, power_seq[idx], pch = 19, col = "red", cex = 1.5)
+      points(current_n2, current_power, pch = 19, col = "red", cex = 1.5)
       # Calculate total N
       total_N <- if ("N" %in% names(x)) x$N else x$n1 + x$n2
       # Create label with allocation ratio and total N
       if (abs(r - 1) < 0.01) {
         # Balanced design
         label_text <- bquote(n == .(current_n2) * ',' ~ N == .(total_N) * ',' ~
-                               power == .(sprintf("%.3f", power_seq[idx])))
+                               power == .(sprintf("%.3f", current_power)))
       } else {
         # Unbalanced design
-        label_text <- bquote(
-          atop(
-            n[2] == .(current_n2) * ',' ~ r == .(sprintf("%.2f", r)) * ',',
-            N == .(total_N) * ',' ~ power == .(sprintf("%.3f", power_seq[idx]))
-          )
+        label_text <- c(
+          bquote(n[2] == .(current_n2) * ',' ~ r == .(sprintf("%.2f", r))),
+          bquote(N == .(total_N) * ',' ~ power == .(sprintf("%.3f", current_power)))
         )
       }
-      text(current_n2, power_seq[idx], label_text,
-           pos = 4, col = "red", cex = 0.8)
+      add_reference_label(label_text, "bottomright", "red")
     }
   }
 
   # Return data
   plot_data <- data.frame(n1 = n1_seq, n2 = n2_seq, power = power_seq)
   return(plot_data)
+}
+
+
+# ============================================================================
+# Helper function: Label of the marked design
+# ============================================================================
+
+# The label stands in the corner that the curve does not reach: the power
+# increases with the sample size, and the sample size decreases with the
+# correlation. The white background keeps the reference lines out of the text.
+# label_text is a call, or a list of two calls for a label of two lines.
+add_reference_label <- function(label_text, position, label_col) {
+  legend(position, legend = as.expression(label_text), text.col = label_col,
+         bg = "white", box.col = "white", cex = 0.8, inset = 0.02,
+         x.intersp = 0)
 }
 
 
@@ -377,15 +390,12 @@ plot_sample_size_rho <- function(x, endpoint_type, n_points, rho_range,
                              N == .(total_N))
     } else {
       # Unbalanced design
-      label_text <- bquote(
-        atop(
-          rho == .(sprintf("%.2f", x$rho)) * ',' ~ n[2] == .(x$n2) * ',',
-          r == .(sprintf("%.2f", r)) * ',' ~ N == .(total_N)
-        )
+      label_text <- c(
+        bquote(rho == .(sprintf("%.2f", x$rho)) * ',' ~ n[2] == .(x$n2)),
+        bquote(r == .(sprintf("%.2f", r)) * ',' ~ N == .(total_N))
       )
     }
-    text(x$rho, max(n2_seq) * 0.95, label_text,
-         pos = 4, col = "darkgreen", cex = 0.8)
+    add_reference_label(label_text, "topright", "darkgreen")
   } else if (show_reference && "rho1" %in% names(x) && "rho2" %in% names(x)) {
     # For endpoint types with two correlations
     avg_rho <- (x$rho1 + x$rho2) / 2
@@ -399,15 +409,12 @@ plot_sample_size_rho <- function(x, endpoint_type, n_points, rho_range,
                              N == .(total_N))
     } else {
       # Unbalanced design
-      label_text <- bquote(
-        atop(
-          rho == .(sprintf("%.2f", avg_rho)) * ',' ~ n[2] == .(x$n2) * ',',
-          r == .(sprintf("%.2f", r)) * ',' ~ N == .(total_N)
-        )
+      label_text <- c(
+        bquote(rho == .(sprintf("%.2f", avg_rho)) * ',' ~ n[2] == .(x$n2)),
+        bquote(r == .(sprintf("%.2f", r)) * ',' ~ N == .(total_N))
       )
     }
-    text(avg_rho, max(n2_seq) * 0.95, label_text,
-         pos = 4, col = "darkgreen", cex = 0.8)
+    add_reference_label(label_text, "topright", "darkgreen")
   }
 
   # Return data

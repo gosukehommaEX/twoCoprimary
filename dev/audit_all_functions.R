@@ -2198,6 +2198,34 @@ check("plot.power_curve.small.design",
        obs = sprintf("n2 from %d to %d over %d points", min(r$n2), max(r$n2), nrow(r)))
 })
 
+# The label is read from an uncompressed PDF file, as bytes because the header
+# of the file is not valid text in UTF-8. The range is chosen so that the sample
+# size of the object is not a point of the curve.
+plotted_text <- function(...) {
+  file <- tempfile(fileext = ".pdf")
+  on.exit(unlink(file))
+  pdf(file, compress = FALSE, useKerning = FALSE)
+  plot(...)
+  dev.off()
+  lines <- grep(" Tj$", readLines(file, warn = FALSE), value = TRUE,
+                useBytes = TRUE)
+  sub("^.*Tm \\((.*)\\) Tj$", "\\1", lines)
+}
+check("plot.power_curve.label",
+      "the power in the label is the one at the sample size of the object", {
+  ids <- c("ss2_cont", "ss2_bin_ap", "ss2_bin_ex", "ss2_mcb", "ss2_mcc",
+           "ss2_surv", "ss2_cont_r2")
+  ok <- vapply(ids, function(id) {
+    o <- obj[[id]]
+    txt <- plotted_text(o, type = "power_curve", n_points = 2,
+                        n_range = c(max(2, o$n2 - 7), o$n2 + 9))
+    at_n <- silently_plots(plot(o, type = "power_curve", n_range = rep(o$n2, 2),
+                                n_points = 2))$power[1]
+    sprintf("%.3f", at_n) %in% txt
+  }, logical(1))
+  list(ok = all(ok), obs = paste(ids, ok, collapse = ", "))
+})
+
 check("plot.bad.type", "an unknown plot type is refused", {
   msg <- tryCatch({ silently_plots(plot(obj$ss2_cont, type = "spaghetti")); NA_character_ },
                   error = function(e) conditionMessage(e))

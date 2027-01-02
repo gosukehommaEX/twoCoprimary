@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>twoCoprimary Cheat Sheet</title>
+<meta name="description" content="Cheat sheet of the R package twoCoprimary: sample size and power calculation for clinical trials with two co-primary endpoints.">
+<style>
+/* One page of cards in two columns (one on narrow screens); printed on A4
+   landscape in two columns. */
+:root {
+  --bg: #F7F8F5;
+  --card: #FFFFFF;
+  --fg: #1E2420;
+  --muted: #59625B;
+  --rule: #D7DBD2;
+  --code-bg: #F0F2EC;
+  --gain: #2F6B22;
+  --none: #59625B;
+  --loss: #A33B2A;
+  --spec: #0054AD;
+  --plan: #3E7A2E;
+  --decide: #8A4B2A;
+  --font-body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5; }
+a { color: var(--spec); }
+a:focus-visible { outline: 2px solid var(--spec); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.88em; }
+.page { max-width: 1240px; margin: 0 auto; padding: 18px 16px 40px; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; padding-bottom: 12px; border-bottom: 3px solid var(--fg); }
+.top > * { min-width: 0; }
+.title h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; }
+.title p { margin: 4px 0 0; color: var(--muted); max-width: 46em; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; align-items: center; }
+.links > * { min-width: 0; }
+.version { font-family: var(--font-mono); font-size: 0.8rem; padding: 2px 8px; border: 1px solid var(--muted); border-radius: 3px; color: var(--muted); }
+button.print { font: inherit; font-size: 0.85rem; padding: 2px 10px; border: 1px solid var(--spec); background: var(--card); color: var(--spec); border-radius: 3px; cursor: pointer; }
+
+/* Workflow */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.step { background: var(--card); border: 1px solid var(--rule); border-top: 4px solid var(--spec); border-radius: 4px; padding: 8px 10px; min-width: 0; }
+.step.plan { border-top-color: var(--plan); }
+.step.decide { border-top-color: var(--decide); }
+.step h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.step p { margin: 0; font-size: 0.82rem; }
+
+/* Cards */
+.sheet { columns: 2 520px; column-gap: 14px; margin-top: 14px; }
+.card { break-inside: avoid; display: block; background: var(--card); border: 1px solid var(--rule); border-left: 5px solid var(--spec); border-radius: 4px; padding: 10px 12px 12px; margin: 0 0 14px; }
+.card.plan { border-left-color: var(--plan); }
+.card.decide { border-left-color: var(--decide); }
+.card.full { margin: 14px 0 0; }
+.card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+.card h2 .lead { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+.card h3 { margin: 10px 0 4px; font-size: 0.9rem; }
+.card p { margin: 6px 0; }
+.card ul, .card ol { margin: 6px 0; padding-left: 1.3em; }
+.card li + li { margin-top: 2px; }
+.note { font-size: 0.82rem; color: var(--muted); }
+
+/* Tables of functions */
+table { border-collapse: collapse; width: 100%; font-size: 0.84rem; margin: 4px 0 6px; }
+th, td { text-align: left; vertical-align: top; padding: 3px 6px; border-bottom: 1px solid var(--rule); }
+th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+td:first-child { white-space: nowrap; }
+td:first-child a { text-decoration: none; }
+.table-wrap { overflow-x: auto; }
+/* The widest table: fixed widths, in which every function name fits */
+.types { table-layout: fixed; min-width: 1170px; font-size: 0.8rem; }
+.types td:first-child { white-space: normal; }
+.types a code { white-space: nowrap; }
+.types th:nth-child(1) { width: 15%; }
+.types th:nth-child(2) { width: 15%; }
+.types th:nth-child(3) { width: 17%; }
+.types th:nth-child(4) { width: 18%; }
+.types th:nth-child(5) { width: 22%; }
+.types th:nth-child(6) { width: 13%; }
+
+/* Code */
+pre { margin: 6px 0; padding: 7px 9px; background: var(--code-bg); border-radius: 4px; overflow-x: auto; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.45; }
+pre code { font-size: inherit; }
+.cm { color: #6A737D; font-style: italic; }
+.st { color: #8A4B2A; }
+.fn { color: var(--spec); font-weight: 600; }
+.op { color: var(--decide); font-weight: 600; }
+.out { color: var(--plan); }
+
+/* Formulas and the three cases of the correlation */
+.cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.case { border-radius: 4px; padding: 4px 6px; color: #FFFFFF; font-size: 0.8rem; min-width: 0; }
+.case b { display: block; font-size: 0.9rem; }
+.case.gain { background: var(--gain); }
+.case.none { background: var(--none); }
+.case.loss { background: var(--loss); }
+.formula { background: var(--code-bg); border-radius: 4px; padding: 4px 8px; margin: 6px 0; overflow-x: auto; }
+.formula p { margin: 2px 0; }
+
+figure { margin: 8px 0 2px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 3px; background: #FFFFFF; }
+figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+footer { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--muted); }
+footer p { margin: 3px 0; }
+
+@media (max-width: 900px) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .cases { grid-template-columns: minmax(0, 1fr); }
+  .title h1 { font-size: 1.5rem; }
+  td:first-child { white-space: normal; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  html { font-size: 12px; }
+  body { background: #FFFFFF; font-size: 8.5pt; }
+  .page { max-width: none; padding: 0; }
+  .sheet { columns: 2; }
+  .flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  button.print { display: none; }
+  pre { font-size: 7.2pt; }
+  .card, .step { border-color: #BBBBBB; }
+  .card { break-inside: auto; }
+  .card h2, .card p { break-after: avoid; }
+  pre, figure, tr, .cases, .formula { break-inside: avoid; }
+  .types { min-width: 0; }
+  .table-wrap { overflow: visible; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [ ["\\(", "\\)"] ], displayMath: [ ["\\[", "\\]"] ] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <div class="title">
+    <h1>twoCoprimary cheat sheet</h1>
+    <p>Sample size and power of two-arm superiority trials with two co-primary endpoints: continuous, binary, count and survival endpoints, with the correlation between them taken into account.</p>
+  </div>
+  <div class="links">
+    <span class="version">twoCoprimary 1.2.0</span>
+    <a href="../index.html">Website</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../articles/overview.html">Overview</a>
+    <a href="https://github.com/gosukehommaEX/twoCoprimary">GitHub</a>
+    <button class="print" type="button" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+
+<div class="flow" role="group" aria-label="Workflow">
+  <div class="step"><h3>1. Endpoint types</h3><p>Choose the functions for the two endpoints, and the test for a binary endpoint, from the table below.</p></div>
+  <div class="step"><h3>2. Correlation</h3><p>Assume a correlation between the endpoints, and check the range that it can take: <code>corrbound2*()</code>.</p></div>
+  <div class="step plan"><h3>3. Sample size</h3><p>The smallest trial that reaches the target power for both endpoints together: <code>ss2*()</code>.</p></div>
+  <div class="step plan"><h3>4. Power</h3><p>The power of a given sample size, for each endpoint and for both: <code>power2*()</code>.</p></div>
+  <div class="step decide"><h3>5. Sensitivity</h3><p>Sample size or power over several assumptions and correlations: <code>design_table()</code> and <code>plot()</code>.</p></div>
+</div>
+
+<main>
+<section class="card full">
+  <h2>Endpoint types at a glance</h2>
+  <div class="table-wrap">
+    <table class="types">
+      <thead><tr><th>Endpoints</th><th><code>Test</code></th><th>Sample size</th><th>Power</th><th>Sample size or power</th><th>One endpoint</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../articles/two-continuous-endpoints.html">Two continuous</a></td><td>z-test (<code>known_var = TRUE</code>) or t-test</td><td><a href="../reference/ss2Continuous.html"><code>ss2Continuous()</code></a></td><td><a href="../reference/power2Continuous.html"><code>power2Continuous()</code></a></td><td><a href="../reference/twoCoprimary2Continuous.html"><code>twoCoprimary2Continuous()</code></a></td><td><a href="../reference/ss1Continuous.html"><code>ss1Continuous()</code></a></td></tr>
+        <tr><td><a href="../articles/two-binary-endpoints-approx.html">Two binary, asymptotic</a></td><td><code>"AN"</code>, <code>"ANc"</code>, <code>"AS"</code>, <code>"ASc"</code></td><td><a href="../reference/ss2BinaryApprox.html"><code>ss2BinaryApprox()</code></a></td><td><a href="../reference/power2BinaryApprox.html"><code>power2BinaryApprox()</code></a></td><td><a href="../reference/twoCoprimary2BinaryApprox.html"><code>twoCoprimary2BinaryApprox()</code></a></td><td><a href="../reference/ss1BinaryApprox.html"><code>ss1BinaryApprox()</code></a></td></tr>
+        <tr><td><a href="../articles/two-binary-endpoints-exact.html">Two binary, exact</a></td><td><code>"Chisq"</code>, <code>"Fisher"</code>, <code>"Fisher-midP"</code>, <code>"Z-pool"</code>, <code>"Boschloo"</code></td><td><a href="../reference/ss2BinaryExact.html"><code>ss2BinaryExact()</code></a></td><td><a href="../reference/power2BinaryExact.html"><code>power2BinaryExact()</code></a></td><td><a href="../reference/twoCoprimary2BinaryExact.html"><code>twoCoprimary2BinaryExact()</code></a></td><td></td></tr>
+        <tr><td><a href="../articles/mixed-continuous-binary.html">Continuous and binary</a></td><td><code>"AN"</code>, <code>"ANc"</code>, <code>"AS"</code>, <code>"ASc"</code>, <code>"Fisher"</code></td><td><a href="../reference/ss2MixedContinuousBinary.html"><code>ss2MixedContinuousBinary()</code></a></td><td><a href="../reference/power2MixedContinuousBinary.html"><code>power2MixedContinuousBinary()</code></a></td><td><a href="../reference/twoCoprimary2MixedContinuousBinary.html"><code>twoCoprimary2MixedContinuousBinary()</code></a></td><td><a href="../reference/ss1Continuous.html"><code>ss1Continuous()</code></a>, <a href="../reference/ss1BinaryApprox.html"><code>ss1BinaryApprox()</code></a></td></tr>
+        <tr><td><a href="../articles/mixed-count-continuous.html">Count and continuous</a></td><td>Negative binomial rate ratio and z-test</td><td><a href="../reference/ss2MixedCountContinuous.html"><code>ss2MixedCountContinuous()</code></a></td><td><a href="../reference/power2MixedCountContinuous.html"><code>power2MixedCountContinuous()</code></a></td><td><a href="../reference/twoCoprimary2MixedCountContinuous.html"><code>twoCoprimary2MixedCountContinuous()</code></a></td><td><a href="../reference/ss1Count.html"><code>ss1Count()</code></a>, <a href="../reference/ss1Continuous.html"><code>ss1Continuous()</code></a></td></tr>
+        <tr><td><a href="../articles/two-survival-endpoints.html">Two survival</a></td><td>Logrank test</td><td><a href="../reference/ss2Survival.html"><code>ss2Survival()</code></a></td><td><a href="../reference/power2Survival.html"><code>power2Survival()</code></a></td><td><a href="../reference/twoCoprimary2Survival.html"><code>twoCoprimary2Survival()</code></a></td><td><a href="../reference/ss1Survival.html"><code>ss1Survival()</code></a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note"><code>AN</code> is the normal approximation and <code>AS</code> the arcsine transformation; <code>c</code> adds the continuity correction. The functions of the fifth column give the sample size when <code>power</code> and <code>r</code> are given, and the power when <code>n1</code> and <code>n2</code> are given.</p>
+</section>
+
+<div class="sheet">
+<section class="card">
+  <h2>Two co-primary endpoints <span class="lead">must both be significant</span></h2>
+  <div class="formula">
+    <p>\(\text{Reject } \mathrm{H}_0 = \mathrm{H}_{01} \cup \mathrm{H}_{02} \text{ if } Z_1 &gt; z_{1-\alpha} \text{ and } Z_2 &gt; z_{1-\alpha}\)</p>
+    <p>\(1 - \beta = \Phi_2(\omega_1 - z_{1-\alpha},\ \omega_2 - z_{1-\alpha} \mid \gamma)\)</p>
+  </div>
+  <p>Each endpoint is tested one-sided at the full level \(\alpha\), without an adjustment for multiplicity. \(\omega_1\) and \(\omega_2\) are the means of the test statistics under the assumed effects, and \(\gamma\) is the correlation between the test statistics. The package calculates \(\gamma\) from the correlation \(\rho\) between the endpoints of a participant; the two are equal for two continuous endpoints only.</p>
+  <div class="cases">
+    <div class="case gain"><b>\(\rho &gt; 0\)</b>higher power, smaller sample size</div>
+    <div class="case none"><b>\(\rho = 0\)</b>power is the product of the two powers</div>
+    <div class="case loss"><b>\(\rho &lt; 0\)</b>lower power, larger sample size</div>
+  </div>
+  <p class="note">The sample size is the smallest \(n_2\), with \(n_1 = \lceil r n_2 \rceil\), that reaches the target power, found by a sequential search. The correlation matters most when both endpoints have about the same power; when one endpoint needs far more participants than the other, it alone fixes the sample size.</p>
+</section>
+
+<section class="card">
+  <h2>The correlation <span class="lead">of each endpoint type</span></h2>
+  <table>
+    <thead><tr><th>Endpoints</th><th>Argument and meaning</th><th>Range</th></tr></thead>
+    <tbody>
+      <tr><td>Two continuous</td><td><code>rho</code>: correlation between the outcomes</td><td>\((-1, 1)\)</td></tr>
+      <tr><td>Two binary</td><td><code>rho1</code>, <code>rho2</code>: correlation between the responses in groups 1 and 2</td><td><a href="../reference/corrbound2Binary.html"><code>corrbound2Binary()</code></a></td></tr>
+      <tr><td>Continuous, binary</td><td><code>rho</code>: biserial correlation, with the latent variable behind the binary endpoint</td><td>\((-1, 1)\)</td></tr>
+      <tr><td>Count, continuous</td><td><code>rho1</code>, <code>rho2</code>: correlation between the outcomes in groups 1 and 2</td><td><a href="../reference/corrbound2MixedCountContinuous.html"><code>corrbound2MixedCountContinuous()</code></a></td></tr>
+      <tr><td>Two survival</td><td><code>rho1</code>, <code>rho2</code>: correlation between the cumulative hazards in groups 1 and 2</td><td>\([0, 1)\)</td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r">library(twoCoprimary)
+
+# Two binary endpoints with response probabilities of 0.7 and 0.5
+corrbound2Binary(p1 = 0.7, p2 = 0.5)
+#>    L_bound    U_bound 
+#> -0.6546537  0.6546537 
+
+# A count with mean 1.25 and a continuous outcome
+corrbound2MixedCountContinuous(lambda = 1.25, nu = 0.8, mu = 0, sd = 250)
+#>    L_bound    U_bound 
+#> -0.8457747  0.8457747 </code></pre>
+</section>
+
+<section class="card plan">
+  <h2>Two continuous endpoints</h2>
+<pre><code class="language-r">ss &lt;- ss2Continuous(delta1 = 0.5, delta2 = 0.5, sd1 = 1, sd2 = 1,
+                    rho = 0.5, r = 1, alpha = 0.025, beta = 0.2,
+                    known_var = TRUE)
+ss                                    # prints the whole design
+ss$N                                  # total sample size
+#> [1] 158
+
+pw &lt;- power2Continuous(n1 = 79, n2 = 79, delta1 = 0.5, delta2 = 0.5,
+                       sd1 = 1, sd2 = 1, rho = 0.5, alpha = 0.025)
+pw$power1                             # power of endpoint 1 alone
+#> [1] 0.8814938
+pw$powerCoprimary                     # power of both endpoints together
+#> [1] 0.8042224</code></pre>
+  <figure>
+    <img src="figures/sample_size_rho.png" alt="Step curve of the sample size per group against the correlation between the endpoints, falling from 83 at a correlation of 0 to 71 at 0.9, with reference lines at the design with a correlation of 0.5 and 79 participants per group." loading="lazy">
+    <figcaption><code>plot(ss)</code>: the sample size against the correlation, with the design marked.</figcaption>
+  </figure>
+  <p>For known variances, <code>method</code> selects other algorithms than the search. <code>"closed-form"</code> is a formula without iterations, <code>"newton"</code> a Newton-Raphson algorithm.</p>
+<pre><code class="language-r">ss2Continuous(delta1 = 0.5, delta2 = 0.4, sd1 = 1, sd2 = 1, rho = 0.5,
+              r = 1, alpha = 0.025, beta = 0.2, method = "closed-form")
+
+# Largest reduction of the sample size that the correlation can bring,
+# when the larger standardized effect size is 1.5 times the smaller one
+rmax2Continuous(kappa = 1.5, alpha = 0.025, beta = 0.2)
+#> [1] 0.02259105
+
+# Ratio of the effect sizes from which the reduction is at most 5%
+kappastar2Continuous(epsilon = 0.05, alpha = 0.025, beta = 0.2)
+#> [1] 1.36926
+
+# Unknown variances: t-tests, with the power by Monte Carlo simulation
+set.seed(1)
+ss2Continuous(delta1 = 0.5, delta2 = 0.5, sd1 = 1, sd2 = 1, rho = 0.5,
+              r = 1, alpha = 0.025, beta = 0.2, known_var = FALSE,
+              nMC = 10000)</code></pre>
+  <p class="note"><a href="../reference/rmax2Continuous.html"><code>rmax2Continuous()</code></a> and <a href="../reference/kappastar2Continuous.html"><code>kappastar2Continuous()</code></a> are for known variances. See <a href="../articles/two-continuous-endpoints-closed-form.html">closed-form sample size</a>. The search is preferable for correlations above 0.95.</p>
+</section>
+
+<section class="card plan">
+  <h2>Two binary endpoints</h2>
+  <p>In <code>p11</code>, <code>p12</code>, <code>p21</code> and <code>p22</code>, the first digit is the group and the second the endpoint.</p>
+<pre><code class="language-r"># Asymptotic tests
+ss2BinaryApprox(p11 = 0.7, p12 = 0.6, p21 = 0.4, p22 = 0.3,
+                rho1 = 0.5, rho2 = 0.5, r = 1, alpha = 0.025,
+                beta = 0.2, Test = "AN")$N
+#> [1] 104
+
+# Exact power and sample size
+ex &lt;- ss2BinaryExact(p11 = 0.7, p12 = 0.6, p21 = 0.4, p22 = 0.3,
+                     rho1 = 0.5, rho2 = 0.5, r = 1, alpha = 0.025,
+                     beta = 0.2, Test = "Fisher")
+ex$N
+#> [1] 118
+power2BinaryExact(n1 = 59, n2 = 59, p11 = 0.7, p12 = 0.6, p21 = 0.4,
+                  p22 = 0.3, rho1 = 0.5, rho2 = 0.5, alpha = 0.025,
+                  Test = "Boschloo")$powerCoprimary
+#> [1] 0.8485489</code></pre>
+  <table>
+    <tbody>
+      <tr><td><code>"Chisq"</code></td><td>Pearson chi-squared test, one-sided</td></tr>
+      <tr><td><code>"Fisher"</code></td><td>Fisher exact test, conservative</td></tr>
+      <tr><td><code>"Fisher-midP"</code></td><td>Fisher test with the mid p-value, less conservative</td></tr>
+      <tr><td><code>"Z-pool"</code>, <code>"Boschloo"</code></td><td>Exact unconditional tests; <code>n_grid</code> sets the grid of the nuisance parameter</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The exact functions calculate the power of a test exactly. Whether the test itself keeps the level \(\alpha\) is another question: <code>"Chisq"</code> and <code>"Fisher-midP"</code> do not guarantee it. <a href="../reference/rr1Binary.html"><code>rr1Binary()</code></a> gives the rejection region of a test and <a href="../reference/dbibinom.html"><code>dbibinom()</code></a> the probabilities of the bivariate binomial distribution.</p>
+</section>
+
+<section class="card plan">
+  <h2>Continuous and binary endpoints</h2>
+<pre><code class="language-r">ss2MixedContinuousBinary(delta = 0.5, sd = 1, p1 = 0.6, p2 = 0.4,
+                         rho = 0.5, r = 1, alpha = 0.025, beta = 0.2,
+                         Test = "AN")$N
+#> [1] 210</code></pre>
+  <p class="note"><code>delta</code> is the mean difference of the continuous endpoint, <code>p1</code> and <code>p2</code> the response probabilities of the binary endpoint. With <code>Test = "Fisher"</code> the power comes from <code>nMC</code> simulated trials; set a seed with <code>set.seed()</code>.</p>
+</section>
+
+<section class="card plan">
+  <h2>Count and continuous endpoints</h2>
+<pre><code class="language-r">ss2MixedCountContinuous(r1 = 1.0, r2 = 1.25, nu = 0.8, t = 1,
+                        mu1 = -50, mu2 = 0, sd = 250, r = 1,
+                        rho1 = 0.5, rho2 = 0.5, alpha = 0.025,
+                        beta = 0.2)$N
+#> [1] 1410</code></pre>
+  <p class="note">The count has a negative binomial distribution with the rates <code>r1</code> and <code>r2</code> per unit of time, the follow-up time <code>t</code> and the dispersion <code>nu</code> (variance \(\lambda + \lambda^2 / \nu\)). Lower values are better for both endpoints. The rate ratio <code>r1 / r2</code> is not the allocation ratio <code>r</code>.</p>
+</section>
+
+<section class="card plan">
+  <h2>Two survival endpoints</h2>
+<pre><code class="language-r"># Control medians of 12 and 24 months, 12 months of accrual and
+# 24 months of follow-up after the end of accrual
+surv &lt;- ss2Survival(hr1 = 0.7, hr2 = 0.7,
+                    surv1 = 0.5 ^ (36 / 12), surv2 = 0.5 ^ (36 / 24),
+                    t_accrual = 12, t_followup = 24,
+                    rho1 = 0.5, rho2 = 0.5, copula = "gumbel",
+                    r = 1, alpha = 0.025, beta = 0.2)
+surv$N
+#> [1] 524</code></pre>
+  <p><code>surv1</code> and <code>surv2</code> are the survival probabilities of the control group at the end of the study, \(0.5^{\tau/m}\) for a median \(m\) and a study of length \(\tau\). The <code>copula</code> says when the two event times depend on each other, and has no default:</p>
+  <table>
+    <tbody>
+      <tr><td><code>"clayton"</code></td><td>Late dependency: strongest for late events</td></tr>
+      <tr><td><code>"gumbel"</code></td><td>Early dependency: strongest for early events</td></tr>
+      <tr><td><code>"frank"</code></td><td>Symmetric dependency</td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r"># Association parameter of the copula for a correlation of 0.5
+theta2Survival(rho = 0.5, copula = "gumbel")
+#> [1] 0.5581996</code></pre>
+  <p class="note"><a href="../reference/theta2Survival.html"><code>theta2Survival()</code></a> defines the copulas. Exponential survival times with proportional hazards. The method does not apply when the event of one endpoint censors the other, as death does for the time to progression. Dropout is not included; increase the sample size for it.</p>
+</section>
+
+<section class="card">
+  <h2>Common arguments</h2>
+  <table>
+    <tbody>
+      <tr><td><code>n1</code>, <code>n2</code></td><td>Sample sizes of group 1 (treatment) and group 2 (control)</td></tr>
+      <tr><td><code>r</code></td><td>Allocation ratio \(n_1 / n_2\): <code>r = 2</code> is 2:1</td></tr>
+      <tr><td><code>alpha</code></td><td>One-sided significance level of each endpoint, usually 0.025</td></tr>
+      <tr><td><code>beta</code></td><td>Type II error rate for both endpoints together; the target power is <code>1 - beta</code></td></tr>
+      <tr><td><code>power</code></td><td>Target power, in the <code>twoCoprimary2*()</code> functions in place of <code>beta</code></td></tr>
+      <tr><td><code>rho</code>, <code>rho1</code>, <code>rho2</code></td><td>Correlation between the endpoints, common or by group</td></tr>
+      <tr><td><code>Test</code></td><td>Test of the binary endpoints</td></tr>
+      <tr><td><code>known_var</code></td><td>Known variances (<code>TRUE</code>, analytical) or unknown ones (<code>FALSE</code>, simulation)</td></tr>
+      <tr><td><code>nMC</code></td><td>Number of simulated trials, where the power is simulated (10,000)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The effects must favor group 1 for both endpoints: positive differences, higher response probabilities, lower rates and means for a count and a continuous endpoint, hazard ratios below one.</p>
+</section>
+
+<section class="card">
+  <h2>One function for both calculations</h2>
+<pre><code class="language-r"># Sample size: give the power and the allocation ratio
+twoCoprimary2Continuous(delta1 = 0.5, delta2 = 0.5, sd1 = 1, sd2 = 1,
+                        rho = 0.5, power = 0.8, r = 1)$N
+#> [1] 158
+
+# Power: give the sample sizes
+twoCoprimary2Continuous(n1 = 79, n2 = 79, delta1 = 0.5, delta2 = 0.5,
+                        sd1 = 1, sd2 = 1, rho = 0.5)$powerCoprimary
+#> [1] 0.8042224
+
+# Sample size of one endpoint alone
+ss1Continuous(delta = 0.5, sd = 1, r = 1, alpha = 0.025, beta = 0.2)$N
+#> [1] 126</code></pre>
+  <p class="note">Every result is a data frame with one row: the design, then <code>n1</code>, <code>n2</code> and <code>N</code>, or <code>power1</code>, <code>power2</code> and <code>powerCoprimary</code>. <a href="../reference/print.twoCoprimary.html"><code>print()</code></a> shows it as a list.</p>
+</section>
+
+<section class="card decide">
+  <h2>Compare assumptions <span class="lead">with <a href="../reference/design_table.html"><code>design_table()</code></a></span></h2>
+  <p>One row for every set of assumptions and one column for every correlation. With <code>n1</code> and <code>n2</code> in the grid the table holds the power, otherwise the total sample size.</p>
+<pre><code class="language-r">grid &lt;- expand.grid(delta1 = 0.5, delta2 = c(0.5, 0.6, 0.75),
+                    sd1 = 1, sd2 = 1)
+design_table(grid, rho_values = c(0, 0.3, 0.5, 0.8), r = 1,
+             alpha = 0.025, beta = 0.2, endpoint_type = "continuous")
+#>  delta1 delta2 sd1 sd2 rho_0.0 rho_0.3 rho_0.5 rho_0.8
+#>     0.5   0.50   1   1     166     162     158     148
+#>     0.5   0.60   1   1     142     140     136     130
+#>     0.5   0.75   1   1     130     128     128     126
+
+design_table(data.frame(n1 = c(70, 80, 90), n2 = c(70, 80, 90),
+                        p11 = 0.7, p12 = 0.6, p21 = 0.5, p22 = 0.4),
+             rho_values = c(0, 0.5), endpoint_type = "binary",
+             Test = "Fisher")</code></pre>
+  <table>
+    <thead><tr><th><code>endpoint_type</code></th><th>Columns of the grid</th></tr></thead>
+    <tbody>
+      <tr><td><code>"continuous"</code></td><td><code>delta1</code>, <code>delta2</code>, <code>sd1</code>, <code>sd2</code></td></tr>
+      <tr><td><code>"binary"</code></td><td><code>p11</code>, <code>p12</code>, <code>p21</code>, <code>p22</code>; <code>Test</code> selects the asymptotic or the exact functions</td></tr>
+      <tr><td><code>"mixed_cont_binary"</code></td><td><code>delta</code>, <code>sd</code>, <code>p1</code>, <code>p2</code></td></tr>
+      <tr><td><code>"mixed_count_cont"</code></td><td><code>r1</code>, <code>r2</code>, <code>nu</code>, <code>t</code>, <code>mu1</code>, <code>mu2</code>, <code>sd</code></td></tr>
+      <tr><td><code>"survival"</code></td><td><code>hr1</code>, <code>hr2</code>, <code>surv1</code>, <code>surv2</code>, <code>t_accrual</code>, <code>t_followup</code>; give <code>copula</code></td></tr>
+    </tbody>
+  </table>
+  <p class="note">A correlation outside the range of the parameters gives <code>NA</code>.</p>
+</section>
+
+<section class="card decide">
+  <h2>Plots <span class="lead">of every result</span></h2>
+<pre><code class="language-r">plot(pw)                              # power against the sample size
+plot(ss)                              # sample size against the correlation
+plot(ss, type = "power_curve")
+plot(ss, type = "effect_contour")     # two continuous endpoints only
+plot(ex, n_points = 10)               # fewer points for the exact tests</code></pre>
+  <figure>
+    <img src="figures/power_contour.png" alt="Two plots. Left, the power of both endpoints together rising with the sample size per group, with the design of 79 per group and a power of 0.804 marked. Right, contour lines of the power from 20 to 90 percent against the two standardized effect sizes, with the effects of the design marked." loading="lazy">
+    <figcaption><code>type = "power_curve"</code> and <code>type = "effect_contour"</code>, drawn for <code>ss</code>.</figcaption>
+  </figure>
+  <p class="note"><a href="../reference/plot.twoCoprimary.html"><code>plot()</code></a>: <code>n_range</code> and <code>rho_range</code> set the horizontal axis, and <code>show_reference = FALSE</code> removes the reference lines. The data of the curve are returned invisibly.</p>
+</section>
+
+<section class="card">
+  <h2>How the package is checked</h2>
+  <ul>
+    <li>Scripts in <a href="https://github.com/gosukehommaEX/twoCoprimary/tree/main/dev"><code>dev/</code></a> recalculate the tables of the articles of the methods and compare them with the published values.</li>
+    <li>The rejection regions of the Z-pooled and Boschloo tests agree with those of the package 'Exact'.</li>
+    <li>Two more scripts check the contract of every function and sweep the arguments over their whole range.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Install and documentation</h2>
+<pre><code class="language-r">install.packages("twoCoprimary")
+# The development version
+pak::pak("gosukehommaEX/twoCoprimary")
+
+vignette("overview", package = "twoCoprimary")
+citation("twoCoprimary")</code></pre>
+  <ul>
+    <li>Articles: <a href="../articles/overview.html">overview</a>, <a href="../articles/two-continuous-endpoints.html">two continuous endpoints</a> and their <a href="../articles/two-continuous-endpoints-closed-form.html">closed-form sample size</a>, two binary endpoints, <a href="../articles/two-binary-endpoints-approx.html">asymptotic</a> and <a href="../articles/two-binary-endpoints-exact.html">exact</a>, <a href="../articles/mixed-continuous-binary.html">continuous and binary</a>, <a href="../articles/mixed-count-continuous.html">count and continuous</a>, <a href="../articles/two-survival-endpoints.html">two survival endpoints</a>.</li>
+    <li><a href="../reference/index.html">Reference</a> of all functions and <a href="../news/index.html">changelog</a>.</li>
+    <li>Source and issues: <a href="https://github.com/gosukehommaEX/twoCoprimary">github.com/gosukehommaEX/twoCoprimary</a>.</li>
+  </ul>
+  <h3>Articles of the methods</h3>
+  <table>
+    <tbody>
+      <tr><td>Two continuous</td><td>Sozu et al. (2011), <a href="https://doi.org/10.1080/10543406.2011.551329">doi:10.1080/10543406.2011.551329</a>; Sugimoto et al. (2012), <a href="https://doi.org/10.1002/pst.505">doi:10.1002/pst.505</a> (<code>"newton"</code>); Homma, <em>Pharmaceutical Statistics</em>, in press (<code>"closed-form"</code>)</td></tr>
+      <tr><td>Two binary</td><td>Sozu et al. (2010), <a href="https://doi.org/10.1002/sim.3972">doi:10.1002/sim.3972</a>; Homma and Yoshida (2025), <a href="https://doi.org/10.1177/09622802251368697">doi:10.1177/09622802251368697</a> (exact)</td></tr>
+      <tr><td>Continuous, binary</td><td>Sozu et al. (2012), <a href="https://doi.org/10.1002/bimj.201100221">doi:10.1002/bimj.201100221</a></td></tr>
+      <tr><td>Count, continuous</td><td>Homma and Yoshida (2024), <a href="https://doi.org/10.1002/pst.2337">doi:10.1002/pst.2337</a></td></tr>
+      <tr><td>Two survival</td><td>Sugimoto et al. (2013), <a href="https://doi.org/10.1093/biostatistics/kxs057">doi:10.1093/biostatistics/kxs057</a></td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</main>
+
+<footer>
+  <p>twoCoprimary 1.2.0, MIT license. Author: Gosuke Homma. Please cite Homma, G. (2026), twoCoprimary: Sample Size and Power Calculation for Two Co-Primary Endpoints in Clinical Trials, <em>The R Journal</em>, 18(4), 309-328, <a href="https://doi.org/10.32614/RJ-2026-065">doi:10.32614/RJ-2026-065</a>.</p>
+  <p>The code on this sheet is run, its printed output is compared and its figures are drawn by a script of the package development before each update of the sheet.</p>
+</footer>
+
+</div>
+<script>
+// Light highlighting of the R code: comments, printed output (#>), strings
+// and function calls. The code itself is left as written.
+document.querySelectorAll("pre > code.language-r").forEach(function (el) {
+  var src = el.textContent;
+  var re = /(#[^\n]*)|("(?:[^"\\]|\\.)*")|([A-Za-z_.][A-Za-z0-9_.]*)(?=\()|(\|>)/g;
+  var esc = function (s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  };
+  var out = "", last = 0, m;
+  while ((m = re.exec(src)) !== null) {
+    out += esc(src.slice(last, m.index));
+    if (m[1]) {
+      out += '<span class="' + (m[1].slice(0, 2) === "#>" ? "out" : "cm") +
+        '">' + esc(m[1]) + "</span>";
+    }
+    else if (m[2]) { out += '<span class="st">' + esc(m[2]) + "</span>"; }
+    else if (m[3]) { out += '<span class="fn">' + esc(m[3]) + "</span>"; }
+    else { out += '<span class="op">' + esc(m[4]) + "</span>"; }
+    last = re.lastIndex;
+  }
+  el.innerHTML = out + esc(src.slice(last));
+});
+</script>
+</body>
+</html>

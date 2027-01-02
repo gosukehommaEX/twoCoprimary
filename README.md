@@ -15,7 +15,7 @@
 
 `twoCoprimary` provides comprehensive tools for sample size and power calculation in clinical trials with two co-primary endpoints. In co-primary endpoint trials, treatment success requires demonstrating statistically significant effects on **all** primary endpoints simultaneously. This package implements state-of-the-art methodologies that properly account for correlation between endpoints, leading to more efficient trial designs.
 
-📖 **[Documentation Website](https://gosukehommaEX.github.io/twoCoprimary/)**
+📖 **[Documentation Website](https://gosukehommaEX.github.io/twoCoprimary/)** | **[Cheat Sheet](https://gosukehommaEX.github.io/twoCoprimary/cheatsheet/twoCoprimary_cheatsheet.html)**
 
 ## Key Features
 

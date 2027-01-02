@@ -296,3 +296,48 @@ test_that("effect_contour is refused for other endpoint types", {
   expect_error(plot(ss_bin_ap, type = "effect_contour", n_points = 3),
                "only available for continuous endpoints", fixed = TRUE)
 })
+
+# The texts that a plot writes, with their horizontal distance from the left
+# edge of the plot region in points, read from an uncompressed PDF file. The
+# header of a PDF file holds bytes that are not valid text in UTF-8, so the
+# lines are compared as bytes.
+plot_text <- function(...) {
+  file <- tempfile(fileext = ".pdf")
+  pdf(file, compress = FALSE, useKerning = FALSE)
+  plot(...)
+  left <- graphics::grconvertX(graphics::par("usr")[1], "user", "device")
+  dev.off()
+  lines <- grep(" Tj$", readLines(file, warn = FALSE), value = TRUE,
+                useBytes = TRUE)
+  unlink(file)
+  x <- as.numeric(vapply(strsplit(lines, " "), `[`, character(1), 8))
+  data.frame(text = sub("^.*Tm \\((.*)\\) Tj$", "\\1", lines), x = x - left)
+}
+
+test_that("the label of the power curve shows the power of the design itself", {
+  # The sample size of the object is not one of the three points of the curve
+  out <- plot_text(ss_cont, type = "power_curve", n_range = c(50, 120),
+                   n_points = 3)
+  achieved <- mvtnorm::pmvnorm(
+    lower = qnorm(0.975), mean = rep(0.5 * sqrt(ss_cont$n2 / 2), 2),
+    corr = matrix(c(1, 0.5, 0.5, 1), 2))
+  expect_true(sprintf("%.3f", achieved) %in% out$text)
+  expect_true(all(c("79", "158") %in% out$text))
+
+  # A design with two participants in group 1 for each one in group 2
+  ss_r2 <- ss2BinaryApprox(p11 = 0.7, p12 = 0.6, p21 = 0.4, p22 = 0.3,
+                           rho1 = 0.5, rho2 = 0.5, r = 2, alpha = 0.025,
+                           beta = 0.2, Test = "AN")
+  out <- plot_text(ss_r2, type = "power_curve", n_range = c(20, 70),
+                   n_points = 3)
+  achieved <- power2BinaryApprox(n1 = ss_r2$n1, n2 = ss_r2$n2, p11 = 0.7,
+                                 p12 = 0.6, p21 = 0.4, p22 = 0.3, rho1 = 0.5,
+                                 rho2 = 0.5, alpha = 0.025, Test = "AN")
+  expect_true(sprintf("%.3f", achieved$powerCoprimary) %in% out$text)
+  expect_true(all(c("2.00", ss_r2$n2, ss_r2$N) %in% out$text))
+})
+
+test_that("the target power is written inside the plot region", {
+  out <- plot_text(ss_cont, type = "power_curve", n_points = 3)
+  expect_gt(out$x[out$text == "Target: 80.0%"], 0)
+})

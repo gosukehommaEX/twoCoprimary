@@ -28,7 +28,23 @@
 * `kappastar2Continuous()` calculates the smallest ratio of the two standardized
   effect sizes for which this reduction is at most a chosen tolerance.
 
+## Bug fixes
+
+* `plot()` with `type = "power_curve"` shows the power at the sample size of the
+  object in the label of a sample size object. The label used the power at the
+  nearest point of the curve, which can be below the target power. The sample
+  sizes themselves were correct.
+
+* The labels of `plot()` are in a corner of the plot on a white background, so
+  that the reference lines no longer cross them, and the label of the target
+  power is no longer cut at the left edge.
+
 ## Documentation
+
+* The website of the package has a cheat sheet, a single page of cards that
+  can be printed, reached by "Cheat Sheet" in the navigation bar. It shows the
+  functions of every endpoint type, the meaning and the range of the
+  correlation, and an example for each endpoint type.
 
 * A new vignette, `two-survival-endpoints`, describes the method for two survival
   endpoints, the effect of the copula and of the correlation on the sample size,
@@ -45,6 +61,10 @@
   above which the one-sided Pearson chi-squared test is acceptable. Homma and
   Yoshida (2025) give no such threshold and report exact sizes above the nominal
   level for total sample sizes above 200 too.
+
+* The same vignette no longer says that the Fisher mid-p test maintains the
+  nominal level. Its exact size can exceed the level, as that of the chi-squared
+  test can.
 
 * The vignette `two-continuous-endpoints` denotes the allocation ratio of its
   first example by `r`, as everywhere else.
