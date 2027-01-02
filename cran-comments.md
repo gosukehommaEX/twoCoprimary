@@ -1,6 +1,19 @@
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes on every environment listed below.
+0 errors | 0 warnings | 1 note
+
+* The note comes from the CRAN incoming feasibility check on win-builder:
+
+  Possibly misspelled words in DESCRIPTION:
+  Raphson, Sugimoto, logrank, noniterative
+
+  The words are spelled correctly. Raphson and Sugimoto are names, logrank is
+  the name of a test, and noniterative describes a formula that is evaluated
+  without iteration.
+
+* On R-oldrelease the same note also lists https://orcid.org/0000-0002-6854-5627
+  with status 403. The address is correct, and R-devel and R-release did not
+  report it.
 
 ## Submission
 
@@ -31,6 +44,7 @@ There are currently no downstream dependencies for this package.
 ## Test environments
 
 * local Windows 11 x64 install, R 4.6.1
-* win-builder: R-devel, R-release, R-oldrelease
+* win-builder: R-devel (2026-12-27 r91164), R-release (4.6.2), R-oldrelease
+  (4.5.3)
 * GitHub Actions: ubuntu-latest (R-devel, R-release, R-oldrel-1),
   windows-latest (R-release), macos-latest (R-release)

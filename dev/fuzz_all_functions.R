@@ -23,7 +23,10 @@
 # should be refused are listed separately and must be refused.
 #
 # Every call runs under an elapsed time limit, so a loop that does not
-# terminate is reported as a finding instead of freezing the session.
+# terminate is reported as a finding instead of freezing the session. The limit
+# has to leave room for slow calls that do terminate: ss2Survival takes 400 to
+# 800 search steps where the total sample size is in the billions, which was
+# more than 20 s on one computer.
 #
 # Run with:  source("dev/fuzz_all_functions.R")
 #
@@ -32,7 +35,7 @@
 
 library(twoCoprimary)
 
-TIME_LIMIT <- 20        # seconds allowed for a single call
+TIME_LIMIT <- 120       # seconds allowed for a single call
 N_GRID_FUZZ <- 20       # nuisance grid for the unconditional tests
 NMC_FUZZ <- 200         # replications for the Monte Carlo paths
 
