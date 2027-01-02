@@ -61,6 +61,7 @@
 <h3 id="bug-fixes-1-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-2-0"></a></h3>
 <ul><li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> with <code>type = "power_curve"</code> shows the power at the sample size of the object in the label of a sample size object. The label used the power at the nearest point of the curve, which can be below the target power. The sample sizes themselves were correct.</p></li>
 <li><p>The labels of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> are in a corner of the plot on a white background, so that the reference lines no longer cross them, and the label of the target power is no longer cut at the left edge.</p></li>
+<li><p>The compiled code is called only by its registered symbol, which the development version of R now asks for in a NOTE. The results are unchanged.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-1-2-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-2-0"></a></h3>
