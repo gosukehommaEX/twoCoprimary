@@ -23,8 +23,8 @@
 #' @param n_range Sample size range for power_curve plot. If NULL, automatically
 #'   determined from the object.
 #' @param rho_range Correlation range for sample_size_rho plot. If NULL, the
-#'   range is seq(0, 0.9, length.out = n_points) for continuous and mixed
-#'   continuous-binary endpoints, and is derived from the Frechet-Hoeffding
+#'   range is seq(0, 0.9, length.out = n_points) for continuous, mixed
+#'   continuous-binary and survival endpoints, and is derived from the Frechet-Hoeffding
 #'   bounds of the supplied marginal parameters for binary and mixed
 #'   count-continuous endpoints.
 #' @param col Line color. Default is "steelblue".
@@ -48,8 +48,9 @@
 #' For sample size calculation results (when power is specified), the default
 #' is to show how required sample size changes with correlation.
 #'
-#' The function works with all endpoint types (continuous, binary, mixed)
-#' by automatically detecting the appropriate parameters from the input object.
+#' The function works with all endpoint types (continuous, binary, mixed,
+#' survival) by automatically detecting the appropriate parameters from the input
+#' object. The contour plot is available for continuous endpoints only.
 #'
 #' @return Invisibly returns the data used to create the plot as a data frame.
 #'
@@ -131,11 +132,13 @@ detect_endpoint_type <- function(x) {
     return("mixed_cont_binary")
   } else if (all(c("r1", "r2", "nu", "mu1", "mu2") %in% names(x))) {
     return("mixed_count_cont")
+  } else if (all(c("hr1", "hr2", "surv1", "surv2") %in% names(x))) {
+    return("survival")
   } else {
     stop("plot() supports results from the two co-primary endpoint functions ",
          "(ss2*, power2*, twoCoprimary2*). Results from the single endpoint ",
-         "helpers ss1Continuous(), ss1Count() and ss1BinaryApprox() do not ",
-         "carry the parameters a co-primary plot needs.")
+         "helpers ss1Continuous(), ss1Count(), ss1BinaryApprox() and ",
+         "ss1Survival() do not carry the parameters a co-primary plot needs.")
   }
 }
 
@@ -326,7 +329,7 @@ plot_sample_size_rho <- function(x, endpoint_type, n_points, rho_range,
       rho_max <- min(0.95, rho_max - 0.05)
       rho_range <- seq(rho_min, rho_max, length.out = n_points)
     } else {
-      # Default range for continuous and mixed continuous-binary
+      # Default range for continuous, mixed continuous-binary and survival
       rho_range <- seq(0, 0.9, length.out = n_points)
     }
   }
@@ -384,7 +387,7 @@ plot_sample_size_rho <- function(x, endpoint_type, n_points, rho_range,
     text(x$rho, max(n2_seq) * 0.95, label_text,
          pos = 4, col = "darkgreen", cex = 0.8)
   } else if (show_reference && "rho1" %in% names(x) && "rho2" %in% names(x)) {
-    # For binary endpoints with two correlations
+    # For endpoint types with two correlations
     avg_rho <- (x$rho1 + x$rho2) / 2
     abline(v = avg_rho, col = "darkgreen", lty = 2)
     abline(h = x$n2, col = "darkgreen", lty = 2)
@@ -533,6 +536,16 @@ calculate_power_for_plot <- function(x, endpoint_type, n1, n2) {
       rho1 = x$rho1, rho2 = x$rho2,
       alpha = x$alpha
     )
+  } else if (endpoint_type == "survival") {
+    power2Survival(
+      n1 = n1, n2 = n2,
+      hr1 = x$hr1, hr2 = x$hr2,
+      surv1 = x$surv1, surv2 = x$surv2,
+      t_accrual = x$t_accrual, t_followup = x$t_followup,
+      rho1 = x$rho1, rho2 = x$rho2,
+      copula = as.character(x$copula),
+      alpha = x$alpha
+    )
   }
 }
 
@@ -594,6 +607,15 @@ calculate_sample_size_for_plot <- function(x, endpoint_type, rho_value,
       nu = x$nu, t = x$t,
       mu1 = x$mu1, mu2 = x$mu2, sd = x$sd,
       rho1 = rho_value, rho2 = rho_value,
+      r = r, alpha = x$alpha, beta = beta
+    )
+  } else if (endpoint_type == "survival") {
+    ss2Survival(
+      hr1 = x$hr1, hr2 = x$hr2,
+      surv1 = x$surv1, surv2 = x$surv2,
+      t_accrual = x$t_accrual, t_followup = x$t_followup,
+      rho1 = rho_value, rho2 = rho_value,
+      copula = as.character(x$copula),
       r = r, alpha = x$alpha, beta = beta
     )
   }

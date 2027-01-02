@@ -51,6 +51,7 @@ print.twoCoprimary <- function(x, ...) {
   has_continuous <- any(c("delta", "delta1", "delta2", "sd", "sd1", "sd2") %in% names(x))
   has_binary <- any(c("p1", "p2", "p11", "p12", "p21", "p22") %in% names(x))
   has_count <- any(c("r1", "r2", "nu") %in% names(x))
+  has_survival <- any(c("hr", "hr1", "hr2") %in% names(x))
 
   # Build title based on endpoint types
   if (is_power) {
@@ -74,6 +75,10 @@ print.twoCoprimary <- function(x, ...) {
     endpoint_type <- "single binary endpoint"
   } else if (has_count) {
     endpoint_type <- "single count endpoint"
+  } else if (has_survival && "hr1" %in% names(x)) {
+    endpoint_type <- "two survival co-primary endpoints"
+  } else if (has_survival) {
+    endpoint_type <- "single survival endpoint"
   } else {
     endpoint_type <- "co-primary endpoints"
   }
@@ -131,11 +136,28 @@ print.twoCoprimary <- function(x, ...) {
     cat(sprintf("%15s = %s\n", "mu", format_values(c(x$mu1, x$mu2))))
   }
 
+  if ("hr" %in% names(x)) {
+    cat(sprintf("%15s = %s\n", "hr", format_value(x$hr)))
+    cat(sprintf("%15s = %s\n", "surv", format_value(x$surv)))
+  }
+  if ("hr1" %in% names(x) && "hr2" %in% names(x)) {
+    cat(sprintf("%15s = %s\n", "hr", format_values(c(x$hr1, x$hr2))))
+    cat(sprintf("%15s = %s\n", "surv", format_values(c(x$surv1, x$surv2))))
+  }
+  if ("t_accrual" %in% names(x) && "t_followup" %in% names(x)) {
+    cat(sprintf("%15s = %s\n", "t_accrual", format_value(x$t_accrual)))
+    cat(sprintf("%15s = %s\n", "t_followup", format_value(x$t_followup)))
+  }
+
   if ("rho" %in% names(x)) {
     cat(sprintf("%15s = %s\n", "rho", format_value(x$rho)))
   }
   if ("rho1" %in% names(x) && "rho2" %in% names(x)) {
     cat(sprintf("%15s = %s\n", "rho", format_values(c(x$rho1, x$rho2))))
+  }
+
+  if ("copula" %in% names(x)) {
+    cat(sprintf("%15s = %s\n", "copula", x$copula))
   }
 
   if ("r" %in% names(x)) {

@@ -239,10 +239,39 @@ test_that("the title names the endpoints of every result", {
                                       p1 = 0.6, p2 = 0.4, rho = 0.5,
                                       alpha = 0.025, Test = "AN")),
     "Power calculation for mixed continuous and binary co-primary endpoints")
+  expect_equal(
+    title(ss1Survival(hr = 0.5, surv = 0.3, t_accrual = 2, t_followup = 3, r = 1,
+                      alpha = 0.025, beta = 0.2)),
+    "Sample size calculation for single survival endpoint")
+  expect_equal(
+    title(power2Survival(n1 = 50, n2 = 50, hr1 = 0.5, hr2 = 0.5, surv1 = 0.3,
+                         surv2 = 0.3, t_accrual = 2, t_followup = 3,
+                         rho1 = 0.3, rho2 = 0.3, copula = "clayton",
+                         alpha = 0.025)),
+    "Power calculation for two survival co-primary endpoints")
   # An object that carries no endpoint parameter
   expect_equal(title(structure(data.frame(n1 = 10, n2 = 10, N = 20),
                                class = c("twoCoprimary", "data.frame"))),
                "Sample size calculation for co-primary endpoints")
+})
+
+test_that("the parameters of a survival design are printed", {
+  shown <- capture.output(print(
+    ss2Survival(hr1 = 0.5, hr2 = 0.6, surv1 = 0.3, surv2 = 0.45, t_accrual = 2,
+                t_followup = 3.5, rho1 = 0.4, rho2 = 0.2, copula = "frank",
+                r = 1, alpha = 0.025, beta = 0.2)))
+  shown <- trimws(shown)
+  for (line in c("hr = 0.5, 0.6", "surv = 0.3, 0.45", "t_accrual = 2",
+                 "t_followup = 3.5", "rho = 0.4, 0.2", "copula = frank")) {
+    expect_true(line %in% shown)
+  }
+  shown <- trimws(capture.output(print(
+    ss1Survival(hr = 0.5, surv = 0.3, t_accrual = 2, t_followup = 3.5, r = 1,
+                alpha = 0.025, beta = 0.2))))
+  for (line in c("hr = 0.5", "surv = 0.3", "t_accrual = 2",
+                 "t_followup = 3.5")) {
+    expect_true(line %in% shown)
+  }
 })
 
 test_that("numbers are printed without trailing zeros", {

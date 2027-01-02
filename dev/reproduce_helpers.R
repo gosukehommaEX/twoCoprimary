@@ -1,4 +1,4 @@
-# Shared machinery for the seven dev/reproduce_*.R scripts, each of which
+# Shared machinery for the eight dev/reproduce_*.R scripts, each of which
 # reproduces the published tables of one of the source articles.
 #
 # The scripts are not a substitute for dev/audit_all_functions.R. That file asks
@@ -45,19 +45,37 @@ reproduce_begin <- function(stem, article, tables) {
 }
 
 # Record one comparison. published and computed are single numbers; tol is the
-# largest difference that still counts as agreement for this table.
+# largest difference that still counts as agreement for this table. known is a
+# difference that the script has registered together with its reason: exactly
+# that difference counts as explained, and any other one as a disagreement,
+# including a match, because the registration is then out of date.
 cmp <- function(table_id, cell, published, computed, tol = 0,
-                quantity = "sample size") {
+                quantity = "sample size", known = NA) {
   d <- suppressWarnings(as.numeric(computed) - as.numeric(published))
   ok <- is.finite(d) && abs(d) <= tol + 1e-9
+  verdict <- if (!is.finite(d)) {
+    "MISSING"
+  } else if (!is.na(known)) {
+    if (abs(d - known) <= 1e-9) "EXPLAINED" else "DIFFERS"
+  } else if (ok) {
+    "MATCH"
+  } else {
+    "DIFFERS"
+  }
   .rep$rows[[length(.rep$rows) + 1L]] <- data.frame(
     table = table_id, cell = cell, quantity = quantity,
     published = as.numeric(published), computed = as.numeric(computed),
     difference = d, tolerance = tol,
-    verdict = if (!is.finite(d)) "MISSING" else if (ok) "MATCH" else "DIFFERS",
+    verdict = verdict,
     stringsAsFactors = FALSE
   )
   invisible(ok)
+}
+
+# The count of explained cells, for the scripts that register any
+explained_txt <- function(verdict) {
+  n <- sum(verdict == "EXPLAINED")
+  if (n > 0L) sprintf(", %d explained", n) else ""
 }
 
 # Print the comparisons of one table as published against computed, and give the
@@ -72,7 +90,7 @@ table_report <- function(table_id, note = NULL) {
   say(strrep("-", 78))
   say(sprintf("  %-46s %10s %10s %6s", "cell", "published", "computed", "diff"))
   for (i in seq_len(nrow(d))) {
-    mark <- if (d$verdict[i] == "MATCH") " " else "*"
+    mark <- switch(d$verdict[i], MATCH = " ", EXPLAINED = "e", "*")
     say(sprintf("%s %-46s %10s %10s %6s", mark, d$cell[i],
                 format(d$published[i]), format(d$computed[i]),
                 if (is.finite(d$difference[i])) format(d$difference[i]) else "NA"))
@@ -81,9 +99,9 @@ table_report <- function(table_id, note = NULL) {
   say("")
   tol_txt <- if (length(unique(d$tolerance)) == 1L) format(d$tolerance[1]) else
     sprintf("%s to %s", format(min(d$tolerance)), format(max(d$tolerance)))
-  say(sprintf("  %d cells: %d match, %d differ, %d missing; tolerance %s; largest deviation %s",
+  say(sprintf("  %d cells: %d match, %d differ, %d missing%s; tolerance %s; largest deviation %s",
               nrow(d), sum(d$verdict == "MATCH"), sum(d$verdict == "DIFFERS"),
-              sum(d$verdict == "MISSING"), tol_txt,
+              sum(d$verdict == "MISSING"), explained_txt(d$verdict), tol_txt,
               if (nrow(fin)) format(max(abs(fin$difference))) else "NA"))
   say("")
 }
@@ -97,17 +115,17 @@ reproduce_end <- function() {
   for (tb in unique(all_rows$table)) {
     d <- all_rows[all_rows$table == tb, , drop = FALSE]
     fin <- d[is.finite(d$difference), , drop = FALSE]
-    say(sprintf("  %-44s %3d cells, %3d match, %3d differ, largest deviation %s",
+    say(sprintf("  %-44s %3d cells, %3d match, %3d differ%s, largest deviation %s",
                 tb, nrow(d), sum(d$verdict == "MATCH"),
-                sum(d$verdict == "DIFFERS"),
+                sum(d$verdict == "DIFFERS"), explained_txt(d$verdict),
                 if (nrow(fin)) format(max(abs(fin$difference))) else "NA"))
   }
   say("")
-  say(sprintf("  overall : %d cells, %d match, %d differ, %d missing",
+  say(sprintf("  overall : %d cells, %d match, %d differ, %d missing%s",
               nrow(all_rows), sum(all_rows$verdict == "MATCH"),
               sum(all_rows$verdict == "DIFFERS"),
-              sum(all_rows$verdict == "MISSING")))
-  bad <- all_rows[all_rows$verdict != "MATCH", , drop = FALSE]
+              sum(all_rows$verdict == "MISSING"), explained_txt(all_rows$verdict)))
+  bad <- all_rows[!all_rows$verdict %in% c("MATCH", "EXPLAINED"), , drop = FALSE]
   if (nrow(bad)) {
     say("")
     say("  cells outside the stated tolerance:")

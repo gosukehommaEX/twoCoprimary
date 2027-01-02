@@ -701,6 +701,135 @@ for (a in c(1e-6, 0.0005, 0.025, 0.1, 0.45)) {
 section_done(t0, "closed form, Newton-Raphson and summaries")
 
 # ==========================================================================
+t0 <- section("K3. Survival endpoints: copulas, power and sample size")
+# ==========================================================================
+
+COPULAS <- c("clayton", "gumbel", "frank")
+
+# The association parameter must lie in the range of its copula, move away from
+# independence as the correlation grows, and give the correlation back.
+for (cp in COPULAS) {
+  previous <- 0
+  for (rho in c(0, 1e-12, 1e-6, 1e-3, 0.01, 0.1, 0.3, 0.5, 0.8, 0.95, 0.99,
+                0.999, 1 - 1e-6, 1 - 1e-9)) {
+    probe("theta2Survival", sprintf("%s, rho = %.10g", cp, rho),
+          theta2Survival(rho, cp), function(x) {
+            if (!is.numeric(x) || length(x) != 1L || !is.finite(x)) {
+              return("not a finite number")
+            }
+            distance <- switch(cp, clayton = x, gumbel = 1 - x, frank = -x)
+            if (distance < previous) return("not monotone in the correlation")
+            if (cp == "gumbel" && x <= 0) return("outside (0, 1]")
+            previous <<- distance
+            back <- twoCoprimary:::.copula_rho(x, cp)
+            if (abs(back - rho) > 1e-9) {
+              return(sprintf("gives the correlation %.12f", back))
+            }
+            ""
+          })
+  }
+}
+
+# The three copulas are positively quadrant dependent, so the joint power is at
+# least the product of the two marginal powers
+v_survival_power <- function(x) {
+  bad <- v_obj(x)
+  if (nzchar(bad)) return(bad)
+  if (x$powerCoprimary < x$power1 * x$power2 - 1e-9) {
+    return("joint power below the product of the two marginal powers")
+  }
+  ""
+}
+PERIODS <- list(c(0, 3), c(2, 0), c(2, 3), c(1e-6, 1), c(1000, 1e-3))
+RHO_PAIRS <- list(c(0, 0), c(0.5, 0.5), c(0, 0.99), c(0.999, 0.999))
+SIZES <- list(c(1, 1), c(3, 200), c(500, 500))
+turn <- 0L
+for (cp in COPULAS) {
+  for (hh in list(c(0.01, 0.01), c(0.5, 0.9), c(0.999, 0.5), c(0.999, 0.999))) {
+    for (ss in list(c(1e-6, 1e-6), c(0.01, 0.999999), c(0.3, 0.5),
+                    c(0.999999, 0.999999))) {
+      for (tt in PERIODS) {
+        for (rr in RHO_PAIRS) {
+          # The three pairs of sample sizes take turns
+          turn <- turn + 1L
+          nn <- SIZES[[turn %% 3L + 1L]]
+          probe("power2Survival",
+                sprintf("%-7s hr = (%g, %g), surv = (%g, %g), periods = (%g, %g), rho = (%g, %g), n = (%d, %d)",
+                        cp, hh[1], hh[2], ss[1], ss[2], tt[1], tt[2], rr[1],
+                        rr[2], nn[1], nn[2]),
+                power2Survival(n1 = nn[1], n2 = nn[2], hr1 = hh[1],
+                               hr2 = hh[2], surv1 = ss[1], surv2 = ss[2],
+                               t_accrual = tt[1], t_followup = tt[2],
+                               rho1 = rr[1], rho2 = rr[2], copula = cp,
+                               alpha = 0.025),
+                v_survival_power)
+        }
+      }
+    }
+  }
+}
+for (a in c(1e-6, 0.001, 0.1, 0.5, 0.9)) {
+  probe("power2Survival", sprintf("alpha = %g", a),
+        power2Survival(300, 300, 0.7, 0.8, 0.3, 0.5, 2, 3, 0.5, 0.5, "frank", a),
+        v_survival_power)
+}
+
+# A sample size must reach the target power, and one participant fewer in the
+# control group must not
+v_survival_size <- function(x) {
+  bad <- v_obj(x)
+  if (nzchar(bad)) return(bad)
+  single <- "hr" %in% names(x)
+  power_at <- function(n2) {
+    n1 <- ceiling(x$r * n2)
+    if (single) {
+      power2Survival(n1, n2, x$hr, x$hr, x$surv, x$surv, x$t_accrual,
+                     x$t_followup, 0, 0, "clayton", x$alpha)$power1
+    } else {
+      power2Survival(n1, n2, x$hr1, x$hr2, x$surv1, x$surv2, x$t_accrual,
+                     x$t_followup, x$rho1, x$rho2, x$copula,
+                     x$alpha)$powerCoprimary
+    }
+  }
+  target <- 1 - x$beta
+  if (power_at(x$n2) < target - 1e-7) {
+    return(sprintf("power %.8f is below the target", power_at(x$n2)))
+  }
+  if (x$n2 > 1 && power_at(x$n2 - 1) >= target + 1e-7) {
+    return(sprintf("power %.8f with one control participant fewer",
+                   power_at(x$n2 - 1)))
+  }
+  ""
+}
+for (r in c(0.1, 1, 1.37, 5)) {
+  for (a in c(0.001, 0.4)) {
+    for (beta in c(0.01, 0.2, 0.9)) {
+      for (hs in list(c(0.1, 0.001), c(0.5, 0.5), c(0.75, 0.3), c(0.99, 0.999))) {
+        probe("ss1Survival",
+              sprintf("hr = %g, surv = %g, r = %g, alpha = %g, beta = %g",
+                      hs[1], hs[2], r, a, beta),
+              ss1Survival(hr = hs[1], surv = hs[2], t_accrual = 2,
+                          t_followup = 3, r = r, alpha = a, beta = beta),
+              v_survival_size)
+        for (cp in COPULAS) {
+          for (rr in list(c(0.95, 0.2))) {
+            probe("ss2Survival",
+                  sprintf("%-7s hr = (%g, 0.7), surv = (%g, 0.5), rho = (%g, %g), r = %g, alpha = %g, beta = %g",
+                          cp, hs[1], hs[2], rr[1], rr[2], r, a, beta),
+                  ss2Survival(hr1 = hs[1], hr2 = 0.7, surv1 = hs[2],
+                              surv2 = 0.5, t_accrual = 2, t_followup = 3,
+                              rho1 = rr[1], rho2 = rr[2], copula = cp, r = r,
+                              alpha = a, beta = beta),
+                  v_survival_size)
+          }
+        }
+      }
+    }
+  }
+}
+section_done(t0, "survival endpoints")
+
+# ==========================================================================
 t0 <- section("L. The unified interfaces, design_table, plot and print")
 # ==========================================================================
 shapes <- list(
@@ -718,16 +847,20 @@ shapes <- list(
   pw_mcb = power2MixedContinuousBinary(80, 80, 0.5, 1, 0.6, 0.4, 0.5, 0.025, "AN"),
   ss_mcc = ss2MixedCountContinuous(1, 1.25, 0.8, 1, -50, 0, 250, 1, 0.5, 0.5, 0.025, 0.2),
   pw_mcc = power2MixedCountContinuous(300, 300, 1, 1.25, 0.8, 1, -50, 0, 250, 0.5, 0.5, 0.025),
+  ss_surv = ss2Survival(0.7, 0.75, 0.3, 0.5, 2, 3, 0.5, 0.3, "gumbel", 1, 0.025, 0.2),
+  pw_surv = power2Survival(400, 300, 0.7, 0.75, 0.3, 0.5, 2, 3, 0.5, 0.3, "frank", 0.025),
   ss1_cont = ss1Continuous(0.5, 1, 1, 0.025, 0.2),
   ss1_count = ss1Count(1, 1.25, 0.8, 1, 1, 0.025, 0.2),
-  ss1_bin = ss1BinaryApprox(0.6, 0.4, 1, 0.025, 0.2, "AN")
+  ss1_bin = ss1BinaryApprox(0.6, 0.4, 1, 0.025, 0.2, "AN"),
+  ss1_surv = ss1Survival(0.7, 0.3, 2, 3, 1, 0.025, 0.2)
 )
 
 is_single <- function(o) {
   !(all(c("delta1", "delta2", "sd1", "sd2") %in% names(o)) ||
       all(c("p11", "p12", "p21", "p22") %in% names(o)) ||
       all(c("delta", "sd", "p1", "p2") %in% names(o)) ||
-      all(c("r1", "r2", "nu", "mu1", "mu2") %in% names(o)))
+      all(c("r1", "r2", "nu", "mu1", "mu2") %in% names(o)) ||
+      all(c("hr1", "hr2", "surv1", "surv2") %in% names(o)))
 }
 is_cont <- function(o) all(c("delta1", "delta2", "sd1", "sd2") %in% names(o))
 
@@ -857,7 +990,23 @@ unified <- list(
                                                    rho2 = 0.5, power = 0.8,
                                                    r = 1, alpha = 0.025)),
        b = quote(ss2MixedCountContinuous(1, 1.25, 0.8, 1, -50, 0, 250, 1, 0.5,
-                                         0.5, 0.025, 0.2)))
+                                         0.5, 0.025, 0.2))),
+  list(id = "survival power",
+       a = quote(twoCoprimary2Survival(n1 = 400, n2 = 300, hr1 = 0.7,
+                                       hr2 = 0.75, surv1 = 0.3, surv2 = 0.5,
+                                       t_accrual = 2, t_followup = 3,
+                                       rho1 = 0.5, rho2 = 0.3,
+                                       copula = "clayton", alpha = 0.025)),
+       b = quote(power2Survival(400, 300, 0.7, 0.75, 0.3, 0.5, 2, 3, 0.5, 0.3,
+                                "clayton", 0.025))),
+  list(id = "survival size",
+       a = quote(twoCoprimary2Survival(hr1 = 0.7, hr2 = 0.75, surv1 = 0.3,
+                                       surv2 = 0.5, t_accrual = 2,
+                                       t_followup = 3, rho1 = 0.5, rho2 = 0.3,
+                                       copula = "gumbel", power = 0.9, r = 2,
+                                       alpha = 0.025)),
+       b = quote(ss2Survival(0.7, 0.75, 0.3, 0.5, 2, 3, 0.5, 0.3, "gumbel", 2,
+                             0.025, 0.1)))
 )
 for (u in unified) {
   probe("twoCoprimary2*", u$id, {
@@ -871,7 +1020,7 @@ for (u in unified) {
   }, v_obj)
 }
 
-# design_table over all four endpoint types, both modes, and a correlation
+# design_table over all five endpoint types, both modes, and a correlation
 # outside the bounds, which must give NA rather than an error
 dt <- list(
   list(id = "continuous size",
@@ -906,6 +1055,19 @@ dt <- list(
                                          mu1 = -50, mu2 = 0, sd = 250),
                               rho_values = c(0, 0.5), r = 1, alpha = 0.025,
                               beta = 0.2, endpoint_type = "mixed_count_cont"))),
+  list(id = "survival size",
+       e = quote(design_table(data.frame(hr1 = c(0.7, 0.8), hr2 = 0.7,
+                                         surv1 = 0.3, surv2 = 0.5,
+                                         t_accrual = 2, t_followup = 3),
+                              rho_values = c(-0.1, 0, 0.5, 1), r = 1,
+                              alpha = 0.025, beta = 0.2,
+                              endpoint_type = "survival", copula = "clayton"))),
+  list(id = "survival power",
+       e = quote(design_table(data.frame(n1 = 300, n2 = 300, hr1 = 0.7,
+                                         hr2 = 0.7, surv1 = 0.3, surv2 = 0.5,
+                                         t_accrual = 2, t_followup = 3),
+                              rho_values = c(0, 0.5), alpha = 0.025,
+                              endpoint_type = "survival", copula = "frank"))),
   list(id = "correlation outside the bounds",
        e = quote(design_table(data.frame(p11 = 0.9, p12 = 0.2, p21 = 0.5,
                                          p22 = 0.1),
@@ -1006,6 +1168,33 @@ bad <- list(
   quote(ss2MixedContinuousBinary(0, 1, 0.6, 0.4, 0.5, 1, 0.025, 0.2, "AN")),
   quote(ss2MixedCountContinuous(1.25, 1.0, 0.8, 1, -50, 0, 250, 1, 0.5, 0.5, 0.025, 0.2)),
   quote(ss2MixedCountContinuous(1.0, 1.25, 0.8, 1, 50, 0, 250, 1, 0.5, 0.5, 0.025, 0.2)),
+  quote(theta2Survival(1, "clayton")),
+  quote(theta2Survival(-0.1, "gumbel")),
+  quote(theta2Survival(0.5, "normal")),
+  quote(theta2Survival(c(0.1, 0.5), "frank")),
+  quote(power2Survival(0, 300, 0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 2.5, 0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 1, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0, 0.5, 2, 3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 1, 2, 3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 0.5, -2, 3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 0.5, 2, -3, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 0.5, 0, 0, 0.5, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 0.5, 2, 3, 1, 0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, -0.5, "clayton", 0.025)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 1)),
+  quote(power2Survival(300, 300, 0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, alpha = 0.025)),
+  quote(ss2Survival(1.25, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 1, 0.025, 0.2)),
+  quote(ss2Survival(0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "Clayton", 1, 0.025, 0.2)),
+  quote(ss2Survival(0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 0, 0.025, 0.2)),
+  quote(ss2Survival(0.7, 0.7, 0.3, 0.5, 2, 3, 0.5, 0.5, "clayton", 1, 0.025, 1)),
+  quote(ss1Survival(1.25, 0.3, 2, 3, 1, 0.025, 0.2)),
+  quote(ss1Survival(0.7, 0.3, 2, 3, 0, 0.025, 0.2)),
+  quote(ss1Survival(0.7, 0.3, 2, 3, 1, 0.025, 0)),
+  quote(design_table(data.frame(hr1 = 0.7, hr2 = 0.7, surv1 = 0.3, surv2 = 0.5,
+                                t_accrual = 2, t_followup = 3),
+                     endpoint_type = "survival")),
   quote(design_table(list(delta1 = 0.5), endpoint_type = "continuous")),
   quote(design_table(data.frame(delta1 = 0.5), endpoint_type = "continuous")),
   quote(design_table(data.frame(delta1 = 0.5, delta2 = 0.4, sd1 = 1, sd2 = 1),

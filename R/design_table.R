@@ -16,6 +16,10 @@
 #'     \item For mixed continuous-binary (power): n1, n2, delta, sd, p1, p2
 #'     \item For mixed count-continuous (sample size): r1, r2, nu, t, mu1, mu2, sd
 #'     \item For mixed count-continuous (power): n1, n2, r1, r2, nu, t, mu1, mu2, sd
+#'     \item For survival endpoints (sample size): hr1, hr2, surv1, surv2,
+#'       t_accrual, t_followup
+#'     \item For survival endpoints (power): n1, n2, hr1, hr2, surv1, surv2,
+#'       t_accrual, t_followup
 #'   }
 #' @param rho_values Numeric vector of correlation values to evaluate. Default
 #'   is c(0, 0.3, 0.5, 0.8).
@@ -25,7 +29,8 @@
 #' @param beta Type II error rate (1 - power). Required for sample size
 #'   calculation. Default is 0.2 (power = 0.8).
 #' @param endpoint_type Character string specifying endpoint type:
-#'   "continuous", "binary", "mixed_cont_binary", or "mixed_count_cont".
+#'   "continuous", "binary", "mixed_cont_binary", "mixed_count_cont", or
+#'   "survival".
 #' @param Test Test method. For \code{endpoint_type = "binary"} the four
 #'   asymptotic methods "AN" (asymptotic normal), "ANc" (with continuity
 #'   correction), "AS" (arcsine) and "ASc" (arcsine with continuity
@@ -33,8 +38,8 @@
 #'   "Fisher-midP", "Z-pool" and "Boschloo" route to the exact functions and
 #'   are substantially more expensive. For
 #'   \code{endpoint_type = "mixed_cont_binary"} the four asymptotic methods
-#'   and "Fisher" are available. Default is "AN". Not used for the continuous
-#'   and mixed count-continuous endpoint types.
+#'   and "Fisher" are available. Default is "AN". Not used for the continuous,
+#'   mixed count-continuous and survival endpoint types.
 #' @param known_var Logical indicating whether variance is known for continuous
 #'   endpoints. Default is TRUE.
 #' @param nMC Number of Monte Carlo simulations for certain calculations.
@@ -55,6 +60,10 @@
 #'   finer grid locates the maximum more accurately at a proportionally higher
 #'   computational cost, and the default reproduces the results of earlier
 #'   versions of the package.
+#' @param copula Copula that joins the two survival times for
+#'   \code{endpoint_type = "survival"}: \code{"clayton"}, \code{"gumbel"} or
+#'   \code{"frank"}; see \code{\link{power2Survival}}. Required for that endpoint
+#'   type, and not used for the others.
 #' @return A data.frame of class "twoCoprimary_table" with:
 #'   \itemize{
 #'     \item Parameter columns (from param_grid)
@@ -71,8 +80,10 @@
 #'   \item Otherwise: calculates sample size (requires r, alpha, beta)
 #' }
 #'
-#' For binary endpoints with two correlations (rho1, rho2), both are set to
-#' the same value from rho_values for each calculation.
+#' For endpoint types with two correlations (rho1, rho2), which are the binary,
+#' mixed count-continuous and survival types, both are set to the same value from
+#' rho_values for each calculation. The result is NA where a correlation is
+#' outside the range that the parameters allow.
 #'
 #' The output format follows the style of Sozu et al. (2011), with parameters
 #' displayed in the leftmost columns and results for each correlation in
@@ -139,6 +150,27 @@
 #' )
 #' print(result_binary)
 #'
+#' # Survival endpoints
+#' param_grid_survival <- expand.grid(
+#'   hr1 = c(0.7, 0.8),
+#'   hr2 = c(0.7, 0.8),
+#'   surv1 = 0.3,
+#'   surv2 = 0.5,
+#'   t_accrual = 2,
+#'   t_followup = 3
+#' )
+#'
+#' result_survival <- design_table(
+#'   param_grid = param_grid_survival,
+#'   rho_values = c(0, 0.5),
+#'   r = 1,
+#'   alpha = 0.025,
+#'   beta = 0.2,
+#'   endpoint_type = "survival",
+#'   copula = "clayton"
+#' )
+#' print(result_survival)
+#'
 #' @export
 design_table <- function(param_grid,
                          rho_values = c(0, 0.3, 0.5, 0.8),
@@ -147,13 +179,15 @@ design_table <- function(param_grid,
                          beta = 0.2,
                          endpoint_type = c("continuous", "binary",
                                            "mixed_cont_binary",
-                                           "mixed_count_cont"),
+                                           "mixed_count_cont",
+                                           "survival"),
                          Test = "AN",
                          known_var = TRUE,
                          nMC = 1000,
                          output_var = NULL,
                          n_grid = 100,
-                         method = "search") {
+                         method = "search",
+                         copula = NULL) {
 
   # Match endpoint_type
   endpoint_type <- match.arg(endpoint_type)
@@ -161,6 +195,13 @@ design_table <- function(param_grid,
   # Validate param_grid
   if (!is.data.frame(param_grid)) {
     stop("param_grid must be a data.frame")
+  }
+
+  # The copula has no default value, so it is asked for before any calculation
+  if (endpoint_type == "survival" &&
+      (length(copula) != 1 || !copula %in% c("clayton", "gumbel", "frank"))) {
+    stop("copula must be one of: clayton, gumbel, frank for endpoint_type = ",
+         "\"survival\"")
   }
 
   # Determine calculation mode
@@ -197,13 +238,14 @@ design_table <- function(param_grid,
         if (is_power_calc) {
           # Power calculation
           result <- calculate_power_design_table(
-            params, rho, endpoint_type, alpha, Test, known_var, nMC, n_grid
+            params, rho, endpoint_type, alpha, Test, known_var, nMC, n_grid,
+            copula
           )
         } else {
           # Sample size calculation
           result <- calculate_ss_design_table(
             params, rho, r, alpha, beta, endpoint_type, Test, known_var, nMC,
-            n_grid, method
+            n_grid, method, copula
           )
         }
 
@@ -253,6 +295,12 @@ validate_param_grid <- function(param_grid, endpoint_type, is_power_calc) {
 
   } else if (endpoint_type == "mixed_count_cont") {
     required_cols <- c("r1", "r2", "nu", "t", "mu1", "mu2", "sd")
+    if (is_power_calc) {
+      required_cols <- c("n1", "n2", required_cols)
+    }
+
+  } else if (endpoint_type == "survival") {
+    required_cols <- c("hr1", "hr2", "surv1", "surv2", "t_accrual", "t_followup")
     if (is_power_calc) {
       required_cols <- c("n1", "n2", required_cols)
     }
@@ -307,6 +355,11 @@ is_rho_valid <- function(params, rho, endpoint_type) {
 
     # Check if rho is within valid range (with small tolerance)
     return(rho >= (rho_min - 1e-6) && rho <= (rho_max + 1e-6))
+
+  } else if (endpoint_type == "survival") {
+    # The three copulas cover the correlations from independence to, but not
+    # including, complete dependence
+    return(rho >= 0 && rho < 1)
   }
 
   # Default: allow the correlation
@@ -320,7 +373,7 @@ is_rho_valid <- function(params, rho, endpoint_type) {
 
 calculate_power_design_table <- function(params, rho, endpoint_type,
                                          alpha, Test, known_var, nMC,
-                                         n_grid = 100) {
+                                         n_grid = 100, copula = NULL) {
 
   if (endpoint_type == "continuous") {
     power2Continuous(
@@ -369,6 +422,16 @@ calculate_power_design_table <- function(params, rho, endpoint_type,
       rho1 = rho, rho2 = rho,
       alpha = alpha
     )
+
+  } else if (endpoint_type == "survival") {
+    power2Survival(
+      n1 = params$n1, n2 = params$n2,
+      hr1 = params$hr1, hr2 = params$hr2,
+      surv1 = params$surv1, surv2 = params$surv2,
+      t_accrual = params$t_accrual, t_followup = params$t_followup,
+      rho1 = rho, rho2 = rho, copula = copula,
+      alpha = alpha
+    )
   }
 }
 
@@ -379,7 +442,8 @@ calculate_power_design_table <- function(params, rho, endpoint_type,
 
 calculate_ss_design_table <- function(params, rho, r, alpha, beta,
                                       endpoint_type, Test, known_var, nMC,
-                                      n_grid = 100, method = "search") {
+                                      n_grid = 100, method = "search",
+                                      copula = NULL) {
 
   if (endpoint_type == "continuous") {
     ss2Continuous(
@@ -425,6 +489,15 @@ calculate_ss_design_table <- function(params, rho, r, alpha, beta,
       nu = params$nu, t = params$t,
       mu1 = params$mu1, mu2 = params$mu2, sd = params$sd,
       rho1 = rho, rho2 = rho,
+      r = r, alpha = alpha, beta = beta
+    )
+
+  } else if (endpoint_type == "survival") {
+    ss2Survival(
+      hr1 = params$hr1, hr2 = params$hr2,
+      surv1 = params$surv1, surv2 = params$surv2,
+      t_accrual = params$t_accrual, t_followup = params$t_followup,
+      rho1 = rho, rho2 = rho, copula = copula,
       r = r, alpha = alpha, beta = beta
     )
   }

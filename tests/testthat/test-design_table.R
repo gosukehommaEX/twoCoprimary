@@ -9,6 +9,8 @@ grid_bin <- data.frame(p11 = c(0.80, 0.90), p12 = c(0.70, 0.50),
 grid_mcb <- data.frame(delta = 0.5, sd = 1, p1 = 0.6, p2 = 0.4)
 grid_mcc <- data.frame(r1 = 1, r2 = 1.25, nu = 0.8, t = 1, mu1 = -50, mu2 = 0,
                        sd = 250)
+grid_surv <- data.frame(hr1 = c(0.6, 0.7), hr2 = c(0.7, 0.5), surv1 = 0.3,
+                        surv2 = c(0.4, 0.5), t_accrual = 2, t_followup = 3)
 sizes <- data.frame(n1 = 24, n2 = 20)
 
 test_that("the continuous table equals the direct calls in both modes", {
@@ -74,6 +76,36 @@ test_that("the mixed tables equal the direct calls in both modes", {
     alpha = 0.025)$powerCoprimary)
 })
 
+test_that("the survival table equals the direct calls in both modes", {
+  for (copula in c("clayton", "gumbel")) {
+    ss <- design_table(grid_surv, rho_values = c(0, 0.5), r = 2, alpha = 0.05,
+                       beta = 0.1, endpoint_type = "survival", copula = copula)
+    pw <- design_table(cbind(n1 = 240, n2 = 200, grid_surv),
+                       rho_values = c(0, 0.5), alpha = 0.05,
+                       endpoint_type = "survival", copula = copula)
+    for (rho in c(0, 0.5)) {
+      column <- paste0("rho_", format(rho, nsmall = 1))
+      for (i in 1:2) {
+        design <- c(as.list(grid_surv[i, ]), rho1 = rho, rho2 = rho,
+                    copula = copula, alpha = 0.05)
+        expect_equal(ss[[column]][i],
+                     do.call(ss2Survival, c(design, r = 2, beta = 0.1))$N)
+        expect_equal(pw[[column]][i],
+                     do.call(power2Survival,
+                             c(n1 = 240, n2 = 200, design))$powerCoprimary)
+      }
+    }
+  }
+})
+
+test_that("the survival table needs a copula", {
+  msg <- "copula must be one of: clayton, gumbel, frank for endpoint_type ="
+  for (copula in list(NULL, "normal", c("clayton", "frank"))) {
+    expect_error(design_table(grid_surv, endpoint_type = "survival",
+                              copula = copula), msg, fixed = TRUE)
+  }
+})
+
 test_that("output_var selects the column of the result", {
   tab <- design_table(grid_cont, rho_values = 0.3, r = 2, output_var = "n1")
   direct <- ss2Continuous(0.5, 0.5, 1, 1, rho = 0.3, r = 2, alpha = 0.025,
@@ -99,6 +131,13 @@ test_that("a correlation outside the bounds of a row gives NA in that row", {
   expect_true(is.na(tab$rho_0.99))
 })
 
+test_that("a correlation outside [0, 1) gives NA for survival endpoints", {
+  tab <- design_table(grid_surv, rho_values = c(-0.1, 0.5, 1),
+                      endpoint_type = "survival", copula = "frank")
+  expect_identical(vapply(tab[7:9], anyNA, logical(1), USE.NAMES = FALSE),
+                   c(TRUE, FALSE, TRUE))
+})
+
 test_that("a row that cannot be calculated gives NA and a warning", {
   grid <- grid_cont
   grid$sd1[2] <- -1
@@ -112,15 +151,18 @@ test_that("param_grid is validated for every endpoint type", {
   expect_error(design_table(as.list(grid_cont)),
                "param_grid must be a data.frame", fixed = TRUE)
   grids <- list(continuous = grid_cont, binary = grid_bin,
-                mixed_cont_binary = grid_mcb, mixed_count_cont = grid_mcc)
+                mixed_cont_binary = grid_mcb, mixed_count_cont = grid_mcc,
+                survival = grid_surv)
   for (type in names(grids)) {
     grid <- grids[[type]]
     last <- names(grid)[ncol(grid)]
     msg <- paste0("param_grid is missing required columns: ", last)
-    expect_error(design_table(grid[-ncol(grid)], endpoint_type = type), msg,
-                 fixed = TRUE)
+    # Only the survival endpoints use the copula
+    expect_error(design_table(grid[-ncol(grid)], endpoint_type = type,
+                              copula = "clayton"), msg, fixed = TRUE)
     expect_error(design_table(cbind(sizes, grid[1, -ncol(grid)]),
-                              endpoint_type = type), msg, fixed = TRUE)
+                              endpoint_type = type, copula = "clayton"), msg,
+                 fixed = TRUE)
   }
 })
 

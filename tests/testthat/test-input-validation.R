@@ -340,7 +340,11 @@ test_that("the unified functions need either sample sizes or a power", {
          design = list(delta = 0.5, sd = 1, p1 = 0.6, p2 = 0.4, rho = 0.3)),
     list(fun = twoCoprimary2MixedCountContinuous,
          design = list(r1 = 1, r2 = 1.25, nu = 0.8, t = 1, mu1 = -50, mu2 = 0,
-                       sd = 250, rho1 = 0.3, rho2 = 0.3))
+                       sd = 250, rho1 = 0.3, rho2 = 0.3)),
+    list(fun = twoCoprimary2Survival,
+         design = list(hr1 = 0.7, hr2 = 0.7, surv1 = 0.3, surv2 = 0.3,
+                       t_accrual = 2, t_followup = 3, rho1 = 0.3, rho2 = 0.3,
+                       copula = "clayton"))
   )
   msg <- "Exactly one of {(n1, n2), (power, r)} must be NULL."
   for (case in cases) {

@@ -19,13 +19,14 @@
 
 ## Key Features
 
-The package supports five combinations of co-primary endpoints:
+The package supports six combinations of co-primary endpoints:
 
 - **Two continuous endpoints** - Normal distribution with correlation (Sozu et al., 2011), with a noniterative closed-form sample size formula (Homma, in press) and a Newton-Raphson algorithm (Sugimoto et al., 2012) as options for known variances
 - **Two binary endpoints (asymptotic)** - Large sample approximation methods (Sozu et al., 2010)
 - **Two binary endpoints (exact)** - Exact inference for small to medium samples (Homma & Yoshida, 2025)
 - **Mixed continuous and binary** - Biserial correlation structure (Sozu et al., 2012)
 - **Mixed count and continuous** - Negative binomial for overdispersed counts (Homma & Yoshida, 2024)
+- **Two survival endpoints** - Logrank tests with a Clayton, Gumbel or Frank copula (Sugimoto et al., 2013)
 
 All methods provide:
 
@@ -166,6 +167,41 @@ print(result)
 #            beta = 0.2
 ```
 
+### Example 4: Two Survival Endpoints
+
+For trials with two time-to-event outcomes tested with the logrank test:
+
+``` r
+# Sample size calculation
+result <- ss2Survival(
+  hr1 = 0.7, hr2 = 0.7,      # Hazard ratios (treatment / control)
+  surv1 = 0.3, surv2 = 0.5,  # Control group survival at the end of the study
+  t_accrual = 2,             # Accrual period
+  t_followup = 3,            # Follow-up after the end of accrual
+  rho1 = 0.5, rho2 = 0.5,    # Correlations in the two groups
+  copula = "clayton",        # Joint distribution (late dependency)
+  r = 1,                     # Balanced allocation
+  alpha = 0.025,             # One-sided significance level
+  beta = 0.2                 # Type II error (80% power)
+)
+
+print(result)
+# Sample size calculation for two survival co-primary endpoints
+# 
+#              n1 = 371
+#              n2 = 371
+#               N = 742
+#              hr = 0.7, 0.7
+#            surv = 0.3, 0.5
+#       t_accrual = 2
+#      t_followup = 3
+#             rho = 0.5, 0.5
+#          copula = clayton
+#      allocation = 1
+#           alpha = 0.025
+#            beta = 0.2
+```
+
 ## Documentation
 
 Comprehensive vignettes are available:
@@ -177,6 +213,7 @@ Comprehensive vignettes are available:
 - [Two binary endpoints (exact)](https://gosukehommaEX.github.io/twoCoprimary/articles/two-binary-endpoints-exact.html)
 - [Mixed continuous and binary](https://gosukehommaEX.github.io/twoCoprimary/articles/mixed-continuous-binary.html)
 - [Mixed count and continuous](https://gosukehommaEX.github.io/twoCoprimary/articles/mixed-count-continuous.html)
+- [Two survival endpoints](https://gosukehommaEX.github.io/twoCoprimary/articles/two-survival-endpoints.html)
 
 ## References
 
@@ -193,6 +230,8 @@ Comprehensive vignettes are available:
 6. Sozu, T., Sugimoto, T., & Hamasaki, T. (2012). Sample size determination in clinical trials with multiple co-primary endpoints including mixed continuous and binary variables. *Biometrical Journal*, 54(5), 716-729. https://doi.org/10.1002/bimj.201100221
 
 7. Sugimoto, T., Sozu, T., & Hamasaki, T. (2012). A convenient formula for sample size calculations in clinical trials with multiple co-primary continuous endpoints. *Pharmaceutical Statistics*, 11(2), 118-128. https://doi.org/10.1002/pst.505
+
+8. Sugimoto, T., Sozu, T., Hamasaki, T., & Evans, S. R. (2013). A logrank test-based method for sizing clinical trials with two co-primary time-to-event endpoints. *Biostatistics*, 14(3), 409-421. https://doi.org/10.1093/biostatistics/kxs057
 
 ## Citation
 

@@ -6,7 +6,7 @@
 #         makes all of them report on code that is no longer on disk. The
 #         version number cannot catch this, because a rebuild during a release
 #         carries the same version.
-# Part A  The three worked examples printed in README.md still produce the
+# Part A  The four worked examples printed in README.md still produce the
 #         numbers shown there. README is plain markdown, so nothing regenerates
 #         it and a stale number would go unnoticed.
 # Part B  Every citation that appears in the package documentation matches the
@@ -88,10 +88,11 @@ say("")
 say("--- Part A: worked examples printed in README.md ---")
 
 readme <- data.frame(
-  example = c("two continuous", "two binary, exact Fisher", "count and continuous"),
-  n1_readme = c(79, 111, 705),
-  n2_readme = c(79, 111, 705),
-  N_readme = c(158, 222, 1410),
+  example = c("two continuous", "two binary, exact Fisher",
+              "count and continuous", "two survival, Clayton"),
+  n1_readme = c(79, 111, 705, 371),
+  n2_readme = c(79, 111, 705, 371),
+  N_readme = c(158, 222, 1410, 742),
   stringsAsFactors = FALSE
 )
 
@@ -104,10 +105,13 @@ r2 <- ss2BinaryExact(p11 = 0.50, p12 = 0.30, p21 = 0.30, p22 = 0.10,
 r3 <- ss2MixedCountContinuous(r1 = 1.0, r2 = 1.25, nu = 0.8, t = 1,
                               mu1 = -50, mu2 = 0, sd = 250, r = 1,
                               rho1 = 0.5, rho2 = 0.5, alpha = 0.025, beta = 0.2)
+r4 <- ss2Survival(hr1 = 0.7, hr2 = 0.7, surv1 = 0.3, surv2 = 0.5,
+                  t_accrual = 2, t_followup = 3, rho1 = 0.5, rho2 = 0.5,
+                  copula = "clayton", r = 1, alpha = 0.025, beta = 0.2)
 
-readme$n1_now <- c(r1$n1, r2$n1, r3$n1)
-readme$n2_now <- c(r1$n2, r2$n2, r3$n2)
-readme$N_now <- c(r1$N, r2$N, r3$N)
+readme$n1_now <- c(r1$n1, r2$n1, r3$n1, r4$n1)
+readme$n2_now <- c(r1$n2, r2$n2, r3$n2, r4$n2)
+readme$N_now <- c(r1$N, r2$N, r3$N, r4$N)
 readme$agrees <- with(readme, n1_now == n1_readme & n2_now == n2_readme &
                               N_now == N_readme)
 
@@ -130,7 +134,9 @@ expected <- c(
   "Biometrical Journal}, 54(5), 716-729",
   "Pharmaceutical Statistics}, 23(1), 46-59",
   "Medical Research}, 34(11), 2183-2201",
-  "Pharmaceutical Statistics}, 11(2), 118-128"
+  "Pharmaceutical Statistics}, 11(2), 118-128",
+  "Biostatistics}, 14(3), 409-421",
+  "Biometrika}, 83(3), 491-506"
 )
 wrong <- c(
   "34(1), 1-19", "2219-2227", "23(3), 368-392", "Kanou",
@@ -174,8 +180,12 @@ for (e in expected) {
       if (hit) "" else "   *** MISSING ***")
 }
 say("")
+# Evans is an author of the article in Biostatistics, so the correct citation
+# is taken out before the search for the wrong ones.
+txt_other <- gsub("Hamasaki, T., & Evans, S. R. (2013). A logrank", "",
+                  gsub("[{}]", "", txt), fixed = TRUE)
 for (w in wrong) {
-  hit <- grepl(w, gsub("[{}]", "", txt), fixed = TRUE)
+  hit <- grepl(w, txt_other, fixed = TRUE)
   say("  absent  : ", formatC(w, width = -54), !hit,
       if (hit) "   *** STILL PRESENT ***" else "")
 }

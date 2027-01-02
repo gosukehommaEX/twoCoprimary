@@ -41,7 +41,7 @@ in a vignette.
 1. `fuzz_all_functions.R` — does anything error, warn or return nonsense
    anywhere in the parameter space?
 2. `audit_all_functions.R` — does every function still honour its contract?
-3. the seven `reproduce_*.R` scripts — does the package still return what the
+3. the eight `reproduce_*.R` scripts — does the package still return what the
    articles it implements printed?
 4. the `verify_*.R` scripts for anything that changed in this release
 5. `audit_prose_claims.R` — does every statement the prose makes about paths,
@@ -56,7 +56,7 @@ in a vignette.
 ## The scripts
 
 ### `audit_all_functions.R`
-Exhaustive contract audit, about 530 checks in thirteen parts: documented
+Exhaustive contract audit, about 600 checks in thirteen parts: documented
 arguments against formals and documented return values against the actual
 columns; the structure of every shape of object the package returns; the
 probability identities that any correct power function satisfies; the
@@ -71,7 +71,7 @@ Writes `audit_all_functions.log`, `.csv` and `_timing.csv`.
 
 ### `fuzz_all_functions.R`
 Exhaustive sweep of every exported function over its whole documented domain,
-about twenty-eight thousand calls with the grids made dense at the edges. Every
+about twenty-nine thousand calls with the grids made dense at the edges. Every
 call must return without an unexpected error, without a warning, and with a
 value that satisfies the contract of its type; calls listed as invalid must be
 refused; and each call runs under an elapsed time limit, so a loop that does
@@ -91,6 +91,15 @@ sample size formula for two continuous endpoints, and the sample sizes, by
 `method = "newton"`. Exact reproduction expected at the printed precision. The
 closed form is compared with the same constants within one or two units of the
 third decimal.
+
+### `reproduce_Sugimoto_et_al_2013.R`
+Table 2, the corrected sample sizes of the ARDENT example (corrigendum of 2016)
+and Tables D.1 to D.4 of the Supplementary Material of Sugimoto, Sozu, Hamasaki
+and Evans (2013), two survival endpoints, together with the association
+parameters, the moments of the logrank statistics and the worked example of the
+Supplementary Material. Ten sample sizes differ from the published ones by one
+participant per group. They are registered in the script with their reason and
+counted as explained, and any other difference is reported.
 
 ### `reproduce_Homma_closed_form.R`
 Tables 2, 3 and 4 of the article on the closed-form sample size formula for two
@@ -195,7 +204,7 @@ rebuild during a release carrying the same version. The last two parts exist so
 that neither the index nor the results can go quietly out of date.
 
 ### `reproduce_helpers.R`
-Shared logging and comparison machinery for the seven `reproduce_*.R` scripts.
+Shared logging and comparison machinery for the eight `reproduce_*.R` scripts.
 Not run on its own.
 
 ## `dev/out/`

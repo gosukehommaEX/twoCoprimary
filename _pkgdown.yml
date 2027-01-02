@@ -14,7 +14,7 @@ home:
   title: "twoCoprimary: Sample Size and Power Calculation for Two Co-Primary Endpoints"
   description: >
     Comprehensive tools for designing clinical trials with two co-primary endpoints,
-    supporting continuous, binary, and mixed endpoint types with proper correlation handling.
+    supporting continuous, binary, survival, and mixed endpoint types with proper correlation handling.
   links:
   - text: Browse source code
     href: https://github.com/gosukehommaEX/twoCoprimary
@@ -48,6 +48,8 @@ navbar:
         href: articles/mixed-continuous-binary.html
       - text: "Mixed Count and Continuous"
         href: articles/mixed-count-continuous.html
+      - text: "Two Survival Endpoints"
+        href: articles/two-survival-endpoints.html
     news:
       text: News
       href: news/index.html
@@ -106,6 +108,17 @@ reference:
   - power2MixedCountContinuous
   - twoCoprimary2MixedCountContinuous
   - ss1Count
+
+- title: "Two Survival Endpoints"
+  desc: >
+    Functions for clinical trials with two survival (time-to-event) co-primary
+    endpoints tested with the logrank test
+  contents:
+  - ss2Survival
+  - power2Survival
+  - twoCoprimary2Survival
+  - ss1Survival
+  - theta2Survival
 
 - title: "Utility Functions"
   desc: >

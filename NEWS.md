@@ -2,6 +2,16 @@
 
 ## New features
 
+* The package now covers two co-primary survival (time-to-event) endpoints that
+  are tested with the logrank test, by the method of Sugimoto et al. (2013).
+  `power2Survival()` calculates the power, `ss2Survival()` the sample size, and
+  `twoCoprimary2Survival()` is the unified interface to both. The joint
+  distribution of the two survival times is given by a Clayton, Gumbel or Frank
+  copula, and `theta2Survival()` converts the correlation between the cumulative
+  hazards to the association parameter of the copula. `ss1Survival()` calculates
+  the sample size for a single survival endpoint. `design_table()`, `print()`
+  and `plot()` support the new endpoint type.
+
 * `ss2Continuous()` has a new argument `method`. The default, `"search"`, is the
   sequential search of the earlier versions, and its results are unchanged. For
   known variances, `"closed-form"` selects the noniterative closed-form formula
@@ -19,6 +29,10 @@
   effect sizes for which this reduction is at most a chosen tolerance.
 
 ## Documentation
+
+* A new vignette, `two-survival-endpoints`, describes the method for two survival
+  endpoints, the effect of the copula and of the correlation on the sample size,
+  and the inputs of a design, with the ARDENT study as the example.
 
 * A new vignette, `two-continuous-endpoints-closed-form`, describes the
   closed-form formula, the Newton-Raphson algorithm and the two new functions,

@@ -10,13 +10,15 @@ design_table(
   r = 1,
   alpha = 0.025,
   beta = 0.2,
-  endpoint_type = c("continuous", "binary", "mixed_cont_binary", "mixed_count_cont"),
+  endpoint_type = c("continuous", "binary", "mixed_cont_binary", "mixed_count_cont",
+    "survival"),
   Test = "AN",
   known_var = TRUE,
   nMC = 1000,
   output_var = NULL,
   n_grid = 100,
-  method = "search"
+  method = "search",
+  copula = NULL
 )
 }
 \arguments{
@@ -31,6 +33,10 @@ columns depend on endpoint_type and calculation_mode:
 \item For mixed continuous-binary (power): n1, n2, delta, sd, p1, p2
 \item For mixed count-continuous (sample size): r1, r2, nu, t, mu1, mu2, sd
 \item For mixed count-continuous (power): n1, n2, r1, r2, nu, t, mu1, mu2, sd
+\item For survival endpoints (sample size): hr1, hr2, surv1, surv2,
+t_accrual, t_followup
+\item For survival endpoints (power): n1, n2, hr1, hr2, surv1, surv2,
+t_accrual, t_followup
 }}
 
 \item{rho_values}{Numeric vector of correlation values to evaluate. Default
@@ -45,7 +51,8 @@ Default is 1.}
 calculation. Default is 0.2 (power = 0.8).}
 
 \item{endpoint_type}{Character string specifying endpoint type:
-"continuous", "binary", "mixed_cont_binary", or "mixed_count_cont".}
+"continuous", "binary", "mixed_cont_binary", "mixed_count_cont", or
+"survival".}
 
 \item{Test}{Test method. For \code{endpoint_type = "binary"} the four
 asymptotic methods "AN" (asymptotic normal), "ANc" (with continuity
@@ -54,8 +61,8 @@ correction) route to the approximate functions, while "Chisq", "Fisher",
 "Fisher-midP", "Z-pool" and "Boschloo" route to the exact functions and
 are substantially more expensive. For
 \code{endpoint_type = "mixed_cont_binary"} the four asymptotic methods
-and "Fisher" are available. Default is "AN". Not used for the continuous
-and mixed count-continuous endpoint types.}
+and "Fisher" are available. Default is "AN". Not used for the continuous,
+mixed count-continuous and survival endpoint types.}
 
 \item{known_var}{Logical indicating whether variance is known for continuous
 endpoints. Default is TRUE.}
@@ -80,6 +87,11 @@ versions of the package.}
 \code{endpoint_type = "continuous"}: \code{"search"} (default),
 \code{"closed-form"} or \code{"newton"}; see \code{\link{ss2Continuous}}.
 Not used for the power calculation and the other endpoint types.}
+
+\item{copula}{Copula that joins the two survival times for
+\code{endpoint_type = "survival"}: \code{"clayton"}, \code{"gumbel"} or
+\code{"frank"}; see \code{\link{power2Survival}}. Required for that endpoint
+type, and not used for the others.}
 }
 \value{
 A data.frame of class "twoCoprimary_table" with:
@@ -104,8 +116,10 @@ The calculation mode (sample size vs power) is automatically determined:
 \item Otherwise: calculates sample size (requires r, alpha, beta)
 }
 
-For binary endpoints with two correlations (rho1, rho2), both are set to
-the same value from rho_values for each calculation.
+For endpoint types with two correlations (rho1, rho2), which are the binary,
+mixed count-continuous and survival types, both are set to the same value from
+rho_values for each calculation. The result is NA where a correlation is
+outside the range that the parameters allow.
 
 The output format follows the style of Sozu et al. (2011), with parameters
 displayed in the leftmost columns and results for each correlation in
@@ -166,6 +180,27 @@ result_binary <- design_table(
   Test = "AN"
 )
 print(result_binary)
+
+# Survival endpoints
+param_grid_survival <- expand.grid(
+  hr1 = c(0.7, 0.8),
+  hr2 = c(0.7, 0.8),
+  surv1 = 0.3,
+  surv2 = 0.5,
+  t_accrual = 2,
+  t_followup = 3
+)
+
+result_survival <- design_table(
+  param_grid = param_grid_survival,
+  rho_values = c(0, 0.5),
+  r = 1,
+  alpha = 0.025,
+  beta = 0.2,
+  endpoint_type = "survival",
+  copula = "clayton"
+)
+print(result_survival)
 
 }
 \references{

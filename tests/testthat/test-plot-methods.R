@@ -217,6 +217,33 @@ test_that("sample_size_rho returns the direct sample sizes of every type", {
     rho1 = rho, rho2 = rho, r = 2, alpha = 0.025, beta = 0.2)$n2, numeric(1)))
 })
 
+test_that("both curves are drawn for survival endpoints", {
+  pdf(NULL); on.exit(dev.off())
+  design <- list(hr1 = 0.6, hr2 = 0.7, surv1 = 0.3, surv2 = 0.4, t_accrual = 2,
+                 t_followup = 3, copula = "gumbel", alpha = 0.025)
+  ss_surv <- do.call(ss2Survival, c(design, rho1 = 0.5, rho2 = 0.3, r = 2,
+                                    beta = 0.2))
+  out <- plot(ss_surv, n_points = 3)
+  expect_equal(out$rho, c(0, 0.45, 0.9))
+  expect_equal(out$n2, vapply(out$rho, function(rho) do.call(
+    ss2Survival, c(design, rho1 = rho, rho2 = rho, r = 2, beta = 0.2))$n2,
+    numeric(1)))
+
+  pw_surv <- do.call(power2Survival, c(list(n1 = 300, n2 = 200), design,
+                                       rho1 = 0.5, rho2 = 0.3))
+  out <- plot(pw_surv, n_points = 3)
+  expect_equal(out$n2, c(100, 200, 300))
+  expect_equal(out$n1, c(150, 300, 450))
+  expect_equal(out$power, mapply(function(n1, n2) do.call(
+    power2Survival, c(list(n1 = n1, n2 = n2), design, rho1 = 0.5,
+                      rho2 = 0.3))$powerCoprimary, out$n1, out$n2))
+
+  expect_error(plot(ss_surv, type = "effect_contour", n_points = 3),
+               "only available for continuous endpoints", fixed = TRUE)
+  expect_error(plot(ss1Survival(0.6, 0.3, 2, 3, 1, 0.025, 0.2)),
+               "ss1Survival() do not carry", fixed = TRUE)
+})
+
 test_that("user supplied ranges are used as they are given", {
   pdf(NULL); on.exit(dev.off())
   out <- plot(ss_cont, type = "sample_size_rho", rho_range = c(0.1, 0.4))
