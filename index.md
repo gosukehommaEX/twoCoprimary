@@ -11,7 +11,8 @@ that properly account for correlation between endpoints, leading to more
 efficient trial designs.
 
 📖 **[Documentation
-Website](https://gosukehommaEX.github.io/twoCoprimary/)**
+Website](https://gosukehommaEX.github.io/twoCoprimary/)** \| **[Cheat
+Sheet](https://gosukehommaEX.github.io/twoCoprimary/cheatsheet/twoCoprimary_cheatsheet.html)**
 
 ## Key Features
 

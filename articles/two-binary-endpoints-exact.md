@@ -671,9 +671,11 @@ Comparison: Exact vs Asymptotic Methods {.table}
     - Homma and Yoshida (2025) report exact sizes above $`\alpha`$ in
       most of the designs they tabulate and advise against its use at
       small to moderate sample sizes
-4.  **Z-pooled and Fisher-midP**:
-    - Intermediate between Fisher and chi-squared
-    - Reduce conservatism while maintaining validity
+4.  **Z-pooled test**:
+    - Less conservative than Fisher while maintaining validity
+5.  **Fisher mid-p test**:
+    - Less conservative than Fisher
+    - Not an exact test, so the nominal level is not guaranteed
 
 ### When to Use Each Method
 

@@ -32,6 +32,7 @@
     <li><a class="dropdown-item" href="../articles/mixed-count-continuous.html">Mixed Count and Continuous</a></li>
     <li><a class="dropdown-item" href="../articles/two-survival-endpoints.html">Two Survival Endpoints</a></li>
   </ul></li>
+<li class="nav-item"><a class="nav-link" href="../cheatsheet/twoCoprimary_cheatsheet.html">Cheat Sheet</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -57,11 +58,18 @@
 <li><p><code><a href="../reference/kappastar2Continuous.html">kappastar2Continuous()</a></code> calculates the smallest ratio of the two standardized effect sizes for which this reduction is at most a chosen tolerance.</p></li>
 </ul></div>
 <div class="section level3">
+<h3 id="bug-fixes-1-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-2-0"></a></h3>
+<ul><li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> with <code>type = "power_curve"</code> shows the power at the sample size of the object in the label of a sample size object. The label used the power at the nearest point of the curve, which can be below the target power. The sample sizes themselves were correct.</p></li>
+<li><p>The labels of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> are in a corner of the plot on a white background, so that the reference lines no longer cross them, and the label of the target power is no longer cut at the left edge.</p></li>
+</ul></div>
+<div class="section level3">
 <h3 id="documentation-1-2-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-2-0"></a></h3>
-<ul><li><p>A new vignette, <code>two-survival-endpoints</code>, describes the method for two survival endpoints, the effect of the copula and of the correlation on the sample size, and the inputs of a design, with the ARDENT study as the example.</p></li>
+<ul><li><p>The website of the package has a cheat sheet, a single page of cards that can be printed, reached by “Cheat Sheet” in the navigation bar. It shows the functions of every endpoint type, the meaning and the range of the correlation, and an example for each endpoint type.</p></li>
+<li><p>A new vignette, <code>two-survival-endpoints</code>, describes the method for two survival endpoints, the effect of the copula and of the correlation on the sample size, and the inputs of a design, with the ARDENT study as the example.</p></li>
 <li><p>A new vignette, <code>two-continuous-endpoints-closed-form</code>, describes the closed-form formula, the Newton-Raphson algorithm and the two new functions, with the design of a published trial as the example.</p></li>
 <li><p><code>citation("twoCoprimary")</code> returns the article on the package in The R Journal.</p></li>
 <li><p>The vignette <code>two-binary-endpoints-exact</code> no longer names a total sample size above which the one-sided Pearson chi-squared test is acceptable. Homma and Yoshida (2025) give no such threshold and report exact sizes above the nominal level for total sample sizes above 200 too.</p></li>
+<li><p>The same vignette no longer says that the Fisher mid-p test maintains the nominal level. Its exact size can exceed the level, as that of the chi-squared test can.</p></li>
 <li><p>The vignette <code>two-continuous-endpoints</code> denotes the allocation ratio of its first example by <code>r</code>, as everywhere else.</p></li>
 </ul></div>
 <div class="section level3">
